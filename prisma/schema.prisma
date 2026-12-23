@@ -23,6 +23,7 @@ model User {
   treeSyncs          TreeSync[]
   activityEvents     ActivityEvent[]
   rateLimitEntries   RateLimitEntry[]
+  verifiedResults    VerifiedResult[]
 }
 
 enum Role {
@@ -100,4 +101,17 @@ model RateLimitEntry {
   createdAt DateTime @default(now())
 
   @@index([key, createdAt])
+}
+
+model VerifiedResult {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonSlug String
+  kind       String
+  refId      String
+  correct    Boolean
+  createdAt  DateTime @default(now())
+
+  @@index([userId, lessonSlug])
 }

@@ -1,0 +1,32 @@
+import 'server-only';
+
+/**
+ * Server-only exercise answer keys. Solutions and distractor flags must never
+ * reach the client bundle — the check endpoint compares against these and
+ * returns only pass/fail plus how many positions are correct.
+ *
+ * Keyed by labSlug → stepId. When adding an exercise under
+ * src/lib/exercises/lessons/, add its key here in the same commit.
+ */
+
+export interface ExerciseStepKey {
+  solution: string[];
+  distractors: string[];
+}
+
+export const EXERCISE_KEYS: Record<string, Record<string, ExerciseStepKey>> = {
+  'divisibility-euclidean-algorithm': {
+    'l1-1-s1': { solution: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8'], distractors: ['b9'] },
+    'l1-1-s2': { solution: ['b1', 'b2', 'b3', 'b4'], distractors: ['b5'] },
+    'l1-1-s3': { solution: ['b1', 'b2', 'b3'], distractors: ['b4'] },
+  },
+  'modular-arithmetic-congruences': {
+    'l1-2-s1': { solution: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'], distractors: ['b8'] },
+    'l1-2-s2': { solution: ['b1', 'b2', 'b3'], distractors: ['b4'] },
+    'l1-2-s3': { solution: ['b1', 'b2', 'b3', 'b4', 'b5'], distractors: ['b6'] },
+  },
+};
+
+export function getExerciseStepKey(labSlug: string, stepId: string): ExerciseStepKey | undefined {
+  return EXERCISE_KEYS[labSlug]?.[stepId];
+}
