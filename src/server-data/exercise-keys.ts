@@ -85,6 +85,21 @@ export const EXERCISE_KEYS: Record<string, Record<string, ExerciseStepKey>> = {
     'l4-3-s2': { solution: ['b1', 'b2', 'b3'], distractors: ['b4'] },
     'l4-3-s3': { solution: ['b1', 'b2'], distractors: ['b3'] },
   },
+  'elliptic-curves-real-finite-fields': {
+    'l5-1-s1': { solution: ['b1', 'b2', 'b3', 'b4'], distractors: ['b5'] },
+    'l5-1-s2': { solution: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8'], distractors: ['b9'] },
+    'l5-1-s3': { solution: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8'], distractors: ['b9'] },
+  },
+  'ecdh-ecdsa-protocols': {
+    'l5-2-s1': { solution: ['b1', 'b2', 'b3'], distractors: ['b4'] },
+    'l5-2-s2': { solution: ['b1', 'b2', 'b3', 'b4'], distractors: ['b5'] },
+    'l5-2-s3': { solution: ['b1', 'b2', 'b3', 'b4'], distractors: ['b5'] },
+  },
+  'pairing-based-cryptography': {
+    'l5-3-s1': { solution: ['b1', 'b2', 'b3', 'b4'], distractors: ['b5'] },
+    'l5-3-s2': { solution: ['b1', 'b2', 'b3', 'b4'], distractors: ['b5'] },
+    'l5-3-s3': { solution: ['b1', 'b2', 'b3', 'b4'], distractors: ['b5'] },
+  },
 };
 
 export function getExerciseStepKey(labSlug: string, stepId: string): ExerciseStepKey | undefined {
