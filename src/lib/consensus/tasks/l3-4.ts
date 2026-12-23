@@ -1,0 +1,103 @@
+import type { LabTask } from '../types';
+
+// Lesson 3.4 — hash functions, the length-extension flaw, and why HMAC is shaped like that.
+export const l3_4Task: LabTask = {
+  labSlug: 'hash-functions-mac',
+  title: 'Hashes and MACs — Why HMAC Is Shaped Like That',
+  brief:
+    'Argue the chain from hash design to authentication: what collision and preimage resistance demand, why the Merkle–Damgård iteration inherits a length-extension flaw, and how HMAC’s nested structure neutralizes it.',
+  scenes: [
+    {
+      id: 'scene-3-4-1',
+      order: 1,
+      title: 'What a hash must resist',
+      narration:
+        'A cryptographic hash owes three guarantees: preimage resistance (given h, finding any m with H(m) = h is infeasible), second-preimage resistance (given m, finding another), and collision resistance (finding ANY pair). Birthday arithmetic halves the collision exponent: an n-bit hash offers only n/2 bits of collision security — the reason output sizes keep growing.',
+      goal: 'Commit the three resistance definitions and the birthday bound on collision security.',
+      goldNodeIds: ['s1', 'x1', 'x2'],
+      elicitation: 'code-cell',
+      hints: [
+        'Birthday paradox: collisions among √N random draws — for 2^n outputs, ~2^(n/2) hashes suffice.',
+        'MD5/SHA-1 fell to collision attacks long before preimage attacks — collisions are the weak flank.',
+      ],
+    },
+    {
+      id: 'scene-3-4-2',
+      order: 2,
+      title: 'Merkle–Damgård leaks its state',
+      narration:
+        'Iterated hashes process blocks chaining one state forward. The final output IS the internal state — so given H(m), anyone can append more blocks and compute H(m ∥ padding ∥ extension) without knowing m. This is length extension: the naive MAC construction H(key ∥ message) is forgeable by design, not by implementation bug.',
+      goal: 'Commit why output-equals-state makes extension possible and exactly how it forges key-prefix MACs.',
+      goldNodeIds: ['s2', 'x3', 'x4'],
+      elicitation: 'code-cell',
+      hints: [
+        'The attacker needs only the length of key ∥ message to reconstruct padding — lengths are usually guessable.',
+        'SHA-3’s sponge does NOT expose its full state — the flaw is construction-specific, not universal.',
+      ],
+    },
+    {
+      id: 'scene-3-4-3',
+      order: 3,
+      title: 'HMAC’s nested countermeasure',
+      narration:
+        'HMAC computes H((K ⊕ opad) ∥ H((K ⊕ ipad) ∥ m)). The inner hash is sealed inside an outer keyed hash: even if the inner construction allows extension, the attacker never sees the inner output unprotected and cannot continue the outer chain. Two distinct pads keep the keys independent — the security proof reduces HMAC to the compression function’s own strength.',
+      goal: 'Commit the nesting logic: why the outer hash defeats extension and why two pads rather than one.',
+      goldNodeIds: ['s3', 'x5', 'x6'],
+      elicitation: 'code-cell',
+      hints: [
+        'To extend, the attacker would need the OUTER state — but the outer input is hidden behind its own key.',
+        'ipad ≠ opad: distinct keys for inner and outer prevent cross-structure interactions.',
+      ],
+    },
+  ],
+  goldTree: {
+    labSlug: 'hash-functions-mac',
+    rootId: 'g1',
+    version: 1,
+    prunedNodeIds: [],
+    activePath: ['g1', 's1', 's2', 's3', 'x1', 'x2', 'x3', 'x4', 'x5', 'x6'],
+    nodes: [
+      { id: 'g1', label: 'Trace hashes to correct authentication',
+        content: 'Resistance requirements → Merkle–Damgård flaw → HMAC’s nested fix.',
+        kind: 'goal', status: 'confirmed', parentId: null },
+      { id: 's1', label: 'Three resistances define security',
+        content: 'Preimage, second-preimage, collision — with the birthday bound halving collision strength.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 's2', label: 'Iteration leaks state',
+        content: 'Merkle–Damgård output IS the chaining state — extension is free.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 's3', label: 'HMAC nests the fix',
+        content: 'A keyed outer hash seals the inner chain against extension.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 'x1', label: 'Birthday bound',
+        content: 'Collision security is n/2 bits for an n-bit hash — output size budgets double.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x2', label: 'Collisions fall first',
+        content: 'MD5 and SHA-1 broke on collisions — the weakest of the three guarantees.',
+        kind: 'evidence', status: 'confirmed' },
+      { id: 'x3', label: 'Output equals state',
+        content: 'The final chaining value is published as the digest — the interior is exposed.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x4', label: 'Key-prefix forgery',
+        content: 'H(key ∥ m) extends to a valid tag for an attacker-chosen suffix — break without the key.',
+        kind: 'evidence', status: 'confirmed' },
+      { id: 'x5', label: 'Outer hash seals the chain',
+        content: 'Extension requires state the attacker cannot see or control.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x6', label: 'Two independent pads',
+        content: 'ipad/opad separation keeps inner and outer keys distinct — the proof depends on it.',
+        kind: 'evidence', status: 'confirmed' },
+    ],
+    edges: [
+      { from: 'g1', to: 's1', relation: 'elaborates' },
+      { from: 's1', to: 's2', relation: 'depends-on' },
+      { from: 's2', to: 's3', relation: 'depends-on' },
+      { from: 's1', to: 'x1', relation: 'elaborates' },
+      { from: 's1', to: 'x2', relation: 'elaborates' },
+      { from: 's2', to: 'x3', relation: 'elaborates' },
+      { from: 's2', to: 'x4', relation: 'elaborates' },
+      { from: 's3', to: 'x5', relation: 'elaborates' },
+      { from: 's3', to: 'x6', relation: 'elaborates' },
+    ],
+  },
+};

@@ -1,0 +1,103 @@
+import type { LabTask } from '../types';
+
+// Lesson 3.2 — stream ciphers, LFSRs, and why linearity is a weakness.
+export const l3_2Task: LabTask = {
+  labSlug: 'stream-ciphers-lfsr',
+  title: 'Stream Ciphers — and Why Linearity Betrays Them',
+  brief:
+    'Argue the architecture and the fatal flaw: XOR encryption makes keystream quality the entire game, LFSRs generate long streams cheaply through linear feedback — and that same linearity lets an attacker recover the whole state from a handful of known output bits.',
+  scenes: [
+    {
+      id: 'scene-3-2-1',
+      order: 1,
+      title: 'Keystream is everything',
+      narration:
+        'XOR encryption is perfect secrecy when the keystream is truly random and never reused — the one-time pad. Stream ciphers approximate this with a pseudo-random keystream generated from a short key. Every guarantee now lives in the generator: reuse the keystream and ciphertexts XOR into plaintext combinations; predict it and everything falls.',
+      goal: 'Commit why the cipher contributes nothing beyond XOR — security is entirely a property of the keystream.',
+      goldNodeIds: ['s1', 'x1', 'x2'],
+      elicitation: 'code-cell',
+      hints: [
+        'c₁ ⊕ c₂ = m₁ ⊕ m₂ when the keystream repeats — plaintext structure leaks directly.',
+        'One-time pad proof: for any plaintext there is exactly one key producing the ciphertext — perfect ambiguity.',
+      ],
+    },
+    {
+      id: 'scene-3-2-2',
+      order: 2,
+      title: 'LFSRs trade quality for cost',
+      narration:
+        'A linear feedback shift register produces a bit per clock with a few XORs — hardware so cheap it fit in 1980s silicon. With maximal taps an n-bit register cycles through 2ⁿ − 1 states before repeating, a period long enough to look random. But every output bit is a linear function of the initial state — and linear functions are algebra, not randomness.',
+      goal: 'Commit the period structure of maximal LFSRs and the linearity that makes them efficient.',
+      goldNodeIds: ['s2', 'x3', 'x4'],
+      elicitation: 'code-cell',
+      hints: [
+        'Feedback = XOR of tapped positions: the next bit is a GF(2)-linear combination of state bits.',
+        'The all-zero state maps to itself — hence 2ⁿ − 1, never 2ⁿ.',
+      ],
+    },
+    {
+      id: 'scene-3-2-3',
+      order: 3,
+      title: 'Linearity is the attack surface',
+      narration:
+        'Given 2n known keystream bits of an n-bit LFSR, write the linear system: each bit equals a known combination of unknown state bits, and solve by Gaussian elimination. Berlekamp-Massey does it even faster. This is why real designs (A5/1 excepted, poorly) combine multiple LFSRs nonlinearly or abandon them for designs like ChaCha20 — nonlinearity is not optional.',
+      goal: 'Commit the state-recovery attack and the design lesson: linear components must be composed nonlinearly.',
+      goldNodeIds: ['s3', 'x5', 'x6'],
+      elicitation: 'code-cell',
+      hints: [
+        'n unknowns, n independent equations — linear algebra never misses.',
+        'Known plaintext anywhere in the message yields keystream bits directly: k = c ⊕ m.',
+      ],
+    },
+  ],
+  goldTree: {
+    labSlug: 'stream-ciphers-lfsr',
+    rootId: 'g1',
+    version: 1,
+    prunedNodeIds: [],
+    activePath: ['g1', 's1', 's2', 's3', 'x1', 'x2', 'x3', 'x4', 'x5', 'x6'],
+    nodes: [
+      { id: 'g1', label: 'Assess stream cipher security honestly',
+        content: 'XOR delegates everything to the keystream; LFSRs are cheap but linear; linearity is breakable.',
+        kind: 'goal', status: 'confirmed', parentId: null },
+      { id: 's1', label: 'Keystream quality is the whole game',
+        content: 'XOR is transparent — every security property belongs to the generator.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 's2', label: 'LFSRs are efficient but linear',
+        content: 'Maximal period 2ⁿ − 1 at trivial hardware cost — paid for in linearity.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 's3', label: 'Linearity enables state recovery',
+        content: '2n known bits collapse the entire state — nonlinearity is mandatory.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 'x1', label: 'One-time pad benchmark',
+        content: 'Truly random single-use keystream = perfect secrecy; everything else is an approximation.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x2', label: 'Reuse catastrophe',
+        content: 'c₁ ⊕ c₂ cancels the keystream — plaintext XORs plaintext in the clear.',
+        kind: 'evidence', status: 'confirmed' },
+      { id: 'x3', label: 'GF(2)-linear feedback',
+        content: 'Each new bit is a fixed XOR combination of state bits — linear by construction.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x4', label: 'Period 2ⁿ − 1',
+        content: 'Maximal taps cycle through all nonzero states — statistical quality at zero cost.',
+        kind: 'evidence', status: 'confirmed' },
+      { id: 'x5', label: 'Linear system recovery',
+        content: 'n independent keystream bits determine n state bits — Gaussian elimination finishes.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x6', label: 'Design lesson',
+        content: 'Modern ciphers inject nonlinearity (NLFSR combinations, ARX designs) — linear alone is broken.',
+        kind: 'evidence', status: 'confirmed' },
+    ],
+    edges: [
+      { from: 'g1', to: 's1', relation: 'elaborates' },
+      { from: 's1', to: 's2', relation: 'depends-on' },
+      { from: 's2', to: 's3', relation: 'depends-on' },
+      { from: 's1', to: 'x1', relation: 'elaborates' },
+      { from: 's1', to: 'x2', relation: 'elaborates' },
+      { from: 's2', to: 'x3', relation: 'elaborates' },
+      { from: 's2', to: 'x4', relation: 'elaborates' },
+      { from: 's3', to: 'x5', relation: 'elaborates' },
+      { from: 's3', to: 'x6', relation: 'elaborates' },
+    ],
+  },
+};

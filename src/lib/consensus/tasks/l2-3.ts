@@ -1,0 +1,103 @@
+import type { LabTask } from '../types';
+
+// Lesson 2.3 — finite fields: why GF(2^8) is built the way it is.
+export const l2_3Task: LabTask = {
+  labSlug: 'finite-fields-galois-fields',
+  title: 'GF(2⁸) — Why the AES Field Works',
+  brief:
+    'Argue the design logic of binary extension fields: why addition collapses to XOR, why multiplication must reduce modulo an irreducible polynomial, and why inversion is always possible — the three facts AES arithmetic silently assumes.',
+  scenes: [
+    {
+      id: 'scene-2-3-1',
+      order: 1,
+      title: 'Characteristic 2 collapses addition to XOR',
+      narration:
+        'In GF(2⁸) elements are polynomials with coefficients in {0, 1}. Adding means adding coefficients mod 2 — no carries can propagate because each coefficient is independent. Bitwise XOR is exactly coefficient-wise addition mod 2, and every element is its own additive inverse: a + a = 0.',
+      goal: 'Commit why carries vanish in characteristic 2 and why subtraction equals addition.',
+      goldNodeIds: ['s1', 'x1', 'x2'],
+      elicitation: 'code-cell',
+      hints: [
+        'Coefficients live in 𝔽_2: 1 + 1 = 0 with no carry to the next coefficient — ever.',
+        'a ⊕ a = 0 for every a: subtraction is addition, which is why AES never distinguishes them.',
+      ],
+    },
+    {
+      id: 'scene-2-3-2',
+      order: 2,
+      title: 'Reduction modulo the irreducible',
+      narration:
+        'Multiplying two degree-7 polynomials yields degree up to 14 — outside the field. Reduction modulo a fixed irreducible m(x) of degree 8 folds the overflow back in, exactly as integers reduce mod p. The polynomial x⁸ + x⁴ + x³ + x + 1 is irreducible over 𝔽_2, and its low bits 0x1b are what xtime XORs when the high bit overflows.',
+      goal: 'Commit why reduction is forced by closure, and why the modulus must be irreducible rather than arbitrary.',
+      goldNodeIds: ['s2', 'x3', 'x4'],
+      elicitation: 'code-cell',
+      hints: [
+        'x⁸ ≡ x⁴ + x³ + x + 1 (mod m) — the reduction rule IS the definition of the modulus rearranged.',
+        'Reducible m = u·v would make u a zero divisor — some elements could never invert.',
+      ],
+    },
+    {
+      id: 'scene-2-3-3',
+      order: 3,
+      title: 'Every nonzero element inverts',
+      narration:
+        'The nonzero elements form a multiplicative group of order 255. Lagrange forces a²⁵⁵ = 1, so a⁻¹ = a²⁵⁴ — inversion is one exponentiation, no extended Euclid needed. This universal invertibility is what the AES S-box relies on: it is built from inversion in GF(2⁸) followed by an affine mask.',
+      goal: 'Commit the exponent-based inversion argument and its role inside the S-box design.',
+      goldNodeIds: ['s3', 'x5', 'x6'],
+      elicitation: 'code-cell',
+      hints: [
+        'Group order 255 means a²⁵⁵ = 1 for every nonzero a — peel one a off: a·a²⁵⁴ = 1.',
+        'S-box = invert in GF(2⁸), then affine transform — inversion alone would be too algebraically simple.',
+      ],
+    },
+  ],
+  goldTree: {
+    labSlug: 'finite-fields-galois-fields',
+    rootId: 'g1',
+    version: 1,
+    prunedNodeIds: [],
+    activePath: ['g1', 's1', 's2', 's3', 'x1', 'x2', 'x3', 'x4', 'x5', 'x6'],
+    nodes: [
+      { id: 'g1', label: 'Justify the AES field design',
+        content: 'XOR addition, irreducible reduction, universal inversion — the three pillars of GF(2⁸).',
+        kind: 'goal', status: 'confirmed', parentId: null },
+      { id: 's1', label: 'Addition is XOR',
+        content: 'Coefficient-wise mod-2 addition with no carries — bitwise XOR exactly.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 's2', label: 'Multiplication reduces mod m(x)',
+        content: 'Closure forces reduction; irreducibility of the modulus is the security-critical choice.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 's3', label: 'Inversion is exponentiation',
+        content: 'a²⁵⁴ inverts every nonzero element — the engine inside the AES S-box.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 'x1', label: 'No carries in char 2',
+        content: 'Each coefficient is independent mod 2 — addition can never propagate across positions.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x2', label: 'Self-inverse elements',
+        content: 'a ⊕ a = 0: addition and subtraction are one operation throughout AES.',
+        kind: 'evidence', status: 'confirmed' },
+      { id: 'x3', label: 'Reduction as definition',
+        content: 'x⁸ ≡ x⁴ + x³ + x + 1 — the modulus IS the folding rule, 0x1b its working bits.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x4', label: 'Irreducibility blocks zero divisors',
+        content: 'A factored modulus creates nonzero elements with no inverse — the field collapses to a ring.',
+        kind: 'evidence', status: 'confirmed' },
+      { id: 'x5', label: 'Lagrange on 255 elements',
+        content: 'The multiplicative group order 255 forces a²⁵⁵ = 1, hence a⁻¹ = a²⁵⁴.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x6', label: 'S-box construction',
+        content: 'Inversion plus affine masking resists algebraic attacks — the only nonlinearity in AES.',
+        kind: 'evidence', status: 'confirmed' },
+    ],
+    edges: [
+      { from: 'g1', to: 's1', relation: 'elaborates' },
+      { from: 's1', to: 's2', relation: 'depends-on' },
+      { from: 's2', to: 's3', relation: 'depends-on' },
+      { from: 's1', to: 'x1', relation: 'elaborates' },
+      { from: 's1', to: 'x2', relation: 'elaborates' },
+      { from: 's2', to: 'x3', relation: 'elaborates' },
+      { from: 's2', to: 'x4', relation: 'elaborates' },
+      { from: 's3', to: 'x5', relation: 'elaborates' },
+      { from: 's3', to: 'x6', relation: 'elaborates' },
+    ],
+  },
+};
