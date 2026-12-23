@@ -16,7 +16,6 @@ export const l1_1Exercise: LabExercise = {
         'Assemble extended_gcd: track the remainder chain AND the coefficient chains — every row keeps a·x + b·y = r invariant.',
       expectedInput: 'two integers a, b (a > b > 0)',
       expectedOutput: '(gcd, x, y) such that a·x + b·y = gcd(a, b)',
-      solution: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8'],
       blocks: [
         { id: 'b1', code: 'def extended_gcd(a, b):', caption: 'signature' },
         {
@@ -54,7 +53,6 @@ export const l1_1Exercise: LabExercise = {
           id: 'b9',
           code: '        r = r_old - q * r\n        r_old = r',
           caption: 'sequential assigns — r_old reads the stale r',
-          isDistractor: true,
         },
       ],
     },
@@ -66,7 +64,6 @@ export const l1_1Exercise: LabExercise = {
         'Assemble mod_inverse: an inverse of a mod m exists only when gcd(a, m) = 1 — the extended run gives both the check and the coefficient.',
       expectedInput: 'value a, modulus m',
       expectedOutput: 'a⁻¹ mod m, or None when a and m are not coprime',
-      solution: ['b1', 'b2', 'b3', 'b4'],
       blocks: [
         { id: 'b1', code: 'def mod_inverse(a, m):', caption: 'signature' },
         {
@@ -88,7 +85,6 @@ export const l1_1Exercise: LabExercise = {
           id: 'b5',
           code: '    return x',
           caption: 'raw coefficient — can be negative, and skips the coprime check',
-          isDistractor: true,
         },
       ],
     },
@@ -100,7 +96,6 @@ export const l1_1Exercise: LabExercise = {
         'Assemble the self-check: the coefficients the algorithm returns must reproduce the gcd — that identity is the whole point.',
       expectedInput: 'a, b and the extended_gcd result (g, x, y)',
       expectedOutput: 'a proof that a·x + b·y = gcd(a, b)',
-      solution: ['b1', 'b2', 'b3'],
       blocks: [
         {
           id: 'b1',
@@ -121,7 +116,6 @@ export const l1_1Exercise: LabExercise = {
           id: 'b4',
           code: 'assert a * x - b * y == g',
           caption: 'sign flip — proves a different (wrong) identity',
-          isDistractor: true,
         },
       ],
     },

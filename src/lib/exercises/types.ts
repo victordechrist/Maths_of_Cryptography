@@ -7,9 +7,9 @@
 //   key   = `moc:v1:exercise:{labSlug}:{stepId}`
 //   value = ExerciseStepProgress
 //
-// Security note: this site is fully static and answer keys ship in the bundle.
-// Keep `solution`/`isDistractor` out of the rendered DOM and out of ids, and
-// never pretend checking is server-verified.
+// Security note: answer keys live server-side in src/server-data/exercise-keys.ts.
+// Checking happens exclusively through /api/exercise/check, which returns
+// pass/fail plus how many positions are correct — never the solution.
 
 /** One draggable/clickable block shown in a step's palette. */
 export interface ExerciseBlock {
@@ -19,8 +19,6 @@ export interface ExerciseBlock {
   code: string;
   /** Short human label shown on the block. */
   caption: string;
-  /** Plausible-but-wrong decoy; never part of the solution. 1–2 per step max. */
-  isDistractor?: boolean;
 }
 
 /** One ordered step of a guided exercise. */
@@ -36,8 +34,6 @@ export interface ExerciseStep {
   expectedInput: string;
   /** Shown as "goal output". */
   expectedOutput: string;
-  /** Ordered block ids forming the correct sequence. Never render into the DOM. */
-  solution: string[];
   blocks: ExerciseBlock[];
 }
 

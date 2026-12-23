@@ -31,7 +31,8 @@ const autoErrorCommitted = new Set<string>();
  * Drag-and-drop guided exercise. Steps unlock sequentially; progress persists
  * per step in localStorage under iml:v1:exercise:{labSlug}:{stepId}.
  *
- * Checking compares the placed sequence to the step solution exactly.
+ * Checking is server-authoritative via /api/exercise/check — solutions
+ * never ship to the browser.
  * Failure reports only HOW MANY blocks sit in the right place — never which
  * positions — and costs an attempt. Reset restores the palette for free.
  * During SSR and first paint all steps render as unplayed (hydrated=false).
@@ -41,6 +42,7 @@ export function ExercisePlayer({ exercise }: ExercisePlayerProps) {
   const { progress, hydrated } = useExerciseProgress(exercise.labSlug, steps);
   const [activeStepId, setActiveStepId] = useState(steps[0]?.id ?? '');
   const [feedback, setFeedback] = useState<Record<string, string>>({});
+  const [checking, setChecking] = useState(false);
 
   useEffect(() => {
     const viewed = steps.find((s) => s.id === activeStepId);
@@ -130,18 +132,38 @@ export function ExercisePlayer({ exercise }: ExercisePlayerProps) {
     mutate(next);
   };
 
-  const check = () => {
+  const check = async () => {
     emitActivity('exercise.check.attempt', {
       labSlug: exercise.labSlug,
       data: { stepId: step.id, placed: placed.length },
     });
-    const isCorrect =
-      placed.length === step.solution.length &&
-      placed.every((id, i) => id === step.solution[i]);
+    setChecking(true);
+    let verdict: { correct: boolean; correctCount: number; totalBlocks: number } | null = null;
+    try {
+      const res = await fetch('/api/exercise/check', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ labSlug: exercise.labSlug, stepId: step.id, placed }),
+      });
+      if (res.ok) verdict = await res.json();
+      else if (res.status === 429) {
+        setFeedback((f) => ({ ...f, [step.id]: 'Too many attempts — slow down and think it through.' }));
+        setChecking(false);
+        return;
+      }
+    } catch {
+      // network failure falls through to the null-verdict error below
+    }
+    setChecking(false);
+    if (!verdict) {
+      setFeedback((f) => ({ ...f, [step.id]: 'Could not reach the checker — try again in a moment.' }));
+      return;
+    }
+    const isCorrect = verdict.correct;
     if (isCorrect) {
       emitActivity('exercise.check.result', {
         labSlug: exercise.labSlug,
-        data: { stepId: step.id, passed: true, correctCount: step.solution.length, totalBlocks: step.solution.length },
+        data: { stepId: step.id, passed: true, correctCount: verdict.totalBlocks, totalBlocks: verdict.totalBlocks },
       });
       emitActivity('exercise.step.complete', {
         labSlug: exercise.labSlug,
@@ -177,17 +199,17 @@ export function ExercisePlayer({ exercise }: ExercisePlayerProps) {
       if (next) setActiveStepId(next.id);
       return;
     }
-    const right = placed.filter((id, i) => id === step.solution[i]).length;
+    const right = verdict.correctCount;
     emitActivity('exercise.check.result', {
       labSlug: exercise.labSlug,
-      data: { stepId: step.id, passed: false, correctCount: right, totalBlocks: step.solution.length },
+      data: { stepId: step.id, passed: false, correctCount: right, totalBlocks: verdict.totalBlocks },
     });
     const errKey = `${exercise.labSlug}:${step.id}`;
     const task = getLabTask(exercise.labSlug);
     if (task && !autoErrorCommitted.has(errKey)) {
       autoErrorCommitted.add(errKey);
       autoCommitThought(exercise.labSlug, {
-        content: `Attempt failed on step ${step.order} — ${right} of ${step.solution.length} blocks in the right place`,
+        content: `Attempt failed on step ${step.order} — ${right} of ${verdict.totalBlocks} blocks in the right place`,
         kind: 'error',
         sceneId: autoSceneId(task),
       });
@@ -199,7 +221,7 @@ export function ExercisePlayer({ exercise }: ExercisePlayerProps) {
     });
     setFeedback((f) => ({
       ...f,
-      [step.id]: `${right} of ${step.solution.length} blocks in the right place`,
+      [step.id]: `${right} of ${verdict.totalBlocks} blocks in the right place`,
     }));
   };
 
@@ -285,15 +307,15 @@ export function ExercisePlayer({ exercise }: ExercisePlayerProps) {
             </p>
           ) : (
             <>
-              <Button variant="default" size="sm" onClick={check} className="gap-2">
-                <ArrowDownToLine className="h-4 w-4" /> Check
+              <Button variant="default" size="sm" onClick={() => void check()} disabled={checking} className="gap-2">
+                <ArrowDownToLine className="h-4 w-4" /> {checking ? 'Checking…' : 'Check'}
               </Button>
               <Button variant="outline" size="sm" onClick={reset} className="gap-2">
                 <RotateCcw className="h-4 w-4" /> Reset
               </Button>
               {placed.length > 0 && (
                 <span className="text-xs text-slate-400 dark:text-slate-500">
-                  {placed.length}/{step.solution.length} placed
+                  {placed.length} placed
                 </span>
               )}
             </>
