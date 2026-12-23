@@ -1,0 +1,103 @@
+import type { LabTask } from '../types';
+
+// Lesson 4.1 — RSA: the trapdoor, the correctness argument, the hardness assumption.
+export const l4_1Task: LabTask = {
+  labSlug: 'rsa-cryptosystem-factorization',
+  title: 'RSA — the Trapdoor, the Proof, the Assumption',
+  brief:
+    'Argue RSA’s three load-bearing claims: Euler’s theorem makes decryption exact, the factorization of n is the only known shortcut to the private exponent, and real deployments need padding because textbook RSA is deterministic and malleable.',
+  scenes: [
+    {
+      id: 'scene-4-1-1',
+      order: 1,
+      title: 'Correctness from Euler',
+      narration:
+        'Since ed ≡ 1 (mod φ(n)), write ed = 1 + kφ(n). Then mᵉᵈ = m·(m^(φ(n)))ᵏ ≡ m·1ᵏ = m (mod n) by Euler’s theorem — decryption provably inverts encryption for any m coprime to n, and the coprime exceptions still work by the CRT argument on each prime factor.',
+      goal: 'Commit the exponent-arithmetic proof and why the edge cases survive via the Chinese Remainder Theorem.',
+      goldNodeIds: ['s1', 'x1', 'x2'],
+      elicitation: 'code-cell',
+      hints: [
+        'Euler: m^(φ(n)) ≡ 1 (mod n) when gcd(m, n) = 1 — the exponent collapses exactly.',
+        'For m sharing a factor with n: verify the congruence mod p and mod q separately, CRT reassembles.',
+      ],
+    },
+    {
+      id: 'scene-4-1-2',
+      order: 2,
+      title: 'The factorization trapdoor',
+      narration:
+        'Computing d from e requires φ(n), and computing φ(n) is exactly as hard as factoring n — anyone with the factors redoes keygen instantly, anyone without them faces centuries of the best-known factoring algorithms at proper key sizes. RSA security IS integer factorization hardness, no more and no less (as far as anyone knows).',
+      goal: 'Commit the equivalence chain: factors → φ(n) → d, and why no easier path is known.',
+      goldNodeIds: ['s2', 'x3', 'x4'],
+      elicitation: 'code-cell',
+      hints: [
+        'φ(n) = n − (p + q) + 1: knowing φ lets you solve for p and q directly — the problems are equivalent.',
+        '2048-bit n resists the number field sieve at ~2^112 operations — comfortable but not eternal margin.',
+      ],
+    },
+    {
+      id: 'scene-4-1-3',
+      order: 3,
+      title: 'Why textbook RSA is not deployable',
+      narration:
+        'Raw exponentiation is deterministic: encrypt the same message twice, get the same ciphertext — equality leaks. It is also malleable: multiplying ciphertexts multiplies plaintexts, so attackers transform instead of decrypt. OAEP padding injects randomness and structure before exponentiation; every real RSA system is RSA-OAEP (or signatures with PSS), never raw.',
+      goal: 'Commit both failure modes and the padding countermeasure — textbook RSA is a teaching object, not a cryptosystem.',
+      goldNodeIds: ['s3', 'x5', 'x6'],
+      elicitation: 'code-cell',
+      hints: [
+        'Deterministic ⟹ encryption-oracle equality tests: encrypt guesses and compare.',
+        'E(m₁)·E(m₂) = E(m₁m₂): multiply a target ciphertext by E(2) and the plaintext doubles.',
+      ],
+    },
+  ],
+  goldTree: {
+    labSlug: 'rsa-cryptosystem-factorization',
+    rootId: 'g1',
+    version: 1,
+    prunedNodeIds: [],
+    activePath: ['g1', 's1', 's2', 's3', 'x1', 'x2', 'x3', 'x4', 'x5', 'x6'],
+    nodes: [
+      { id: 'g1', label: 'Establish what RSA does and does not guarantee',
+        content: 'Correctness proof, factorization trapdoor, textbook weaknesses.',
+        kind: 'goal', status: 'confirmed', parentId: null },
+      { id: 's1', label: 'Decryption provably inverts encryption',
+        content: 'Euler’s theorem collapses mᵉᵈ back to m — correctness is a theorem, not a hope.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 's2', label: 'Security reduces to factoring',
+        content: 'Every known path to the private key passes through the factors of n.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 's3', label: 'Textbook RSA is undeployable',
+        content: 'Determinism and malleability demand padding — OAEP in practice.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 'x1', label: 'Exponent collapse',
+        content: 'ed = 1 + kφ(n) forces mᵉᵈ ≡ m — the core algebra in one line.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x2', label: 'CRT rescues edge cases',
+        content: 'Non-coprime messages verified factor-by-factor — correctness is universal.',
+        kind: 'evidence', status: 'confirmed' },
+      { id: 'x3', label: 'φ(n) equivalence',
+        content: 'Knowing φ(n) yields p and q by algebra — factoring and φ are one problem.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x4', label: 'Key-size economics',
+        content: 'Number field sieve costs scale subexponentially — 2048 bits is the current comfort zone.',
+        kind: 'evidence', status: 'confirmed' },
+      { id: 'x5', label: 'Determinism leaks equality',
+        content: 'Identical plaintexts give identical ciphertexts — traffic analysis without any math.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x6', label: 'Malleability enables transformation',
+        content: 'Ciphertext multiplication rewrites plaintexts — OAEP randomness kills both attacks.',
+        kind: 'evidence', status: 'confirmed' },
+    ],
+    edges: [
+      { from: 'g1', to: 's1', relation: 'elaborates' },
+      { from: 's1', to: 's2', relation: 'depends-on' },
+      { from: 's2', to: 's3', relation: 'depends-on' },
+      { from: 's1', to: 'x1', relation: 'elaborates' },
+      { from: 's1', to: 'x2', relation: 'elaborates' },
+      { from: 's2', to: 'x3', relation: 'elaborates' },
+      { from: 's2', to: 'x4', relation: 'elaborates' },
+      { from: 's3', to: 'x5', relation: 'elaborates' },
+      { from: 's3', to: 'x6', relation: 'elaborates' },
+    ],
+  },
+};

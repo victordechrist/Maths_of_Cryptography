@@ -1,0 +1,103 @@
+import type { LabTask } from '../types';
+
+// Lesson 6.2 — zero-knowledge proofs: the three properties and what sigma protocols guarantee.
+export const l6_2Task: LabTask = {
+  labSlug: 'zero-knowledge-proofs',
+  title: 'Zero-Knowledge — Proving Without Revealing',
+  brief:
+    'Argue the architecture of zero-knowledge proof systems through Schnorr’s sigma protocol: completeness and soundness as the baseline contract, zero-knowledge as the deeper guarantee about information leakage, and the randomness discipline on which all three properties silently depend.',
+  scenes: [
+    {
+      id: 'scene-6-2-1',
+      order: 1,
+      title: 'The three-move structure',
+      narration:
+        'The sigma protocol commits first (t = gʳ), receives a random challenge c, then responds z = r + c·x. Ordering is everything: commitment before challenge means the prover cannot adapt the commitment to the challenge — the randomness r is locked in before c is known. Interactive randomness supplied by the verifier is what prevents precomputation.',
+      goal: 'Commit why commit-challenge-response ordering is load-bearing and what reverses if it breaks.',
+      goldNodeIds: ['s1', 'x1', 'x2'],
+      elicitation: 'code-cell',
+      hints: [
+        'If the prover knew c before committing, anyone could simulate valid transcripts — proof of nothing.',
+        'The commitment binds: changing r after seeing c is as hard as the discrete log itself.',
+      ],
+    },
+    {
+      id: 'scene-6-2-2',
+      order: 2,
+      title: 'Soundness through extraction',
+      narration:
+        'Special soundness: any prover answering two different challenges on the same commitment must know x — because x can be algebraically extracted from the two responses. A cheater without x can answer at most one challenge — guessing right with probability 1/q. Repetition drives cheating probability to zero; extraction is the proof that only knowledge suffices.',
+      goal: 'Commit the extraction argument and why it proves knowledge rather than mere consistency.',
+      goldNodeIds: ['s2', 'x3', 'x4'],
+      elicitation: 'code-cell',
+      hints: [
+        'z₁ − z₂ = (c₁ − c₂)x — two transcripts, one unknown, x falls out.',
+        'If a machine can answer reliably, rewinding it extracts the secret — it must contain the secret.',
+      ],
+    },
+    {
+      id: 'scene-6-2-3',
+      order: 3,
+      title: 'Zero-knowledge through simulation',
+      narration:
+        'The verifier learns nothing beyond validity because transcripts can be simulated without any secret: pick random z and c, compute t = gᶻ·y⁻ᶜ — perfectly distributed fake transcripts. If real and simulated transcripts are indistinguishable, the real ones carry no information about x. This simulation argument IS the definition of zero-knowledge — and it breaks completely if randomness is reused or biased.',
+      goal: 'Commit the simulator construction and why indistinguishability equals zero information transfer.',
+      goldNodeIds: ['s3', 'x5', 'x6'],
+      elicitation: 'code-cell',
+      hints: [
+        'The simulator programs the commitment backwards from a chosen response — impossible forward, trivial backward.',
+        'Reuse of r across transcripts leaks x exactly as in ECDSA — zero-knowledge dies with randomness failure.',
+      ],
+    },
+  ],
+  goldTree: {
+    labSlug: 'zero-knowledge-proofs',
+    rootId: 'g1',
+    version: 1,
+    prunedNodeIds: [],
+    activePath: ['g1', 's1', 's2', 's3', 'x1', 'x2', 'x3', 'x4', 'x5', 'x6'],
+    nodes: [
+      { id: 'g1', label: 'Deconstruct the sigma protocol guarantees',
+        content: 'Ordering, extraction soundness, simulation zero-knowledge.',
+        kind: 'goal', status: 'confirmed', parentId: null },
+      { id: 's1', label: 'Commitment precedes challenge',
+        content: 'Locked randomness before the random challenge — adaptivity is excluded by order.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 's2', label: 'Extraction proves knowledge',
+        content: 'Reliable answering implies the secret is algebraically recoverable — it must be present.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 's3', label: 'Simulation proves zero leakage',
+        content: 'Fake transcripts indistinguishable from real — real ones therefore carry nothing.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 'x1', label: 'Binding commitment',
+        content: 't fixes r before c arrives — adaptation requires breaking discrete log.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x2', label: 'Verifier-supplied randomness',
+        content: 'Unpredictable challenges prevent precomputed responses — interaction is the defense.',
+        kind: 'evidence', status: 'confirmed' },
+      { id: 'x3', label: 'Two-transcript extraction',
+        content: 'z₁ − z₂ over c₁ − c₂ yields x — knowledge is mathematically unavoidable.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x4', label: 'Cheating probability 1/q per round',
+        content: 'Guessing one challenge is luck; repetition compounds reliability into certainty.',
+        kind: 'evidence', status: 'confirmed' },
+      { id: 'x5', label: 'Backward simulation',
+        content: 't = gᶻy⁻ᶜ fabricates perfect transcripts without x — forward impossible, backward trivial.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x6', label: 'Randomness discipline',
+        content: 'Reused or biased r destroys zero-knowledge and soundness alike — freshness is foundational.',
+        kind: 'evidence', status: 'confirmed' },
+    ],
+    edges: [
+      { from: 'g1', to: 's1', relation: 'elaborates' },
+      { from: 's1', to: 's2', relation: 'depends-on' },
+      { from: 's2', to: 's3', relation: 'depends-on' },
+      { from: 's1', to: 'x1', relation: 'elaborates' },
+      { from: 's1', to: 'x2', relation: 'elaborates' },
+      { from: 's2', to: 'x3', relation: 'elaborates' },
+      { from: 's2', to: 'x4', relation: 'elaborates' },
+      { from: 's3', to: 'x5', relation: 'elaborates' },
+      { from: 's3', to: 'x6', relation: 'elaborates' },
+    ],
+  },
+};

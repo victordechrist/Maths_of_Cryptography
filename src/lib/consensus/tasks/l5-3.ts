@@ -1,0 +1,103 @@
+import type { LabTask } from '../types';
+
+// Lesson 5.3 — pairings: what bilinearity buys and what it costs.
+export const l5_3Task: LabTask = {
+  labSlug: 'pairing-based-cryptography',
+  title: 'Pairings — What Bilinearity Buys',
+  brief:
+    'Argue the unique leverage of bilinear pairings: multiplication of hidden exponents as a public operation, the constructions that fall out (BLS signatures, aggregation, identity-based encryption), and the price — pairing-friendly curves are a constrained, slower subclass of elliptic curves.',
+  scenes: [
+    {
+      id: 'scene-5-3-1',
+      order: 1,
+      title: 'One multiplication in the exponent',
+      narration:
+        'Ordinary groups let you add exponents (multiply elements) but never multiply them. A pairing e satisfies e(gᵃ, gᵇ) = e(g, g)ᵃᵇ — one multiplication of hidden exponents, computable by anyone, exactly once. This is the operation ECDH wishes it had: compare gᵃᵇ candidates, test quadratic equations in exponents, verify products without knowing the factors.',
+      goal: 'Commit what bilinearity adds beyond ordinary group operations and why "exactly one multiplication" is the honest constraint.',
+      goldNodeIds: ['s1', 'x1', 'x2'],
+      elicitation: 'code-cell',
+      hints: [
+        'You still cannot extract a or b — exponents stay hidden; only their product relationship is testable.',
+        'You cannot iterate: the output lives in a different group — one multiplication, never two.',
+      ],
+    },
+    {
+      id: 'scene-5-3-2',
+      order: 2,
+      title: 'BLS: signatures as pairing equalities',
+      narration:
+        'A BLS signature is σ = H(m)ˣ — nothing but the message hash raised to the private key. Verification checks e(σ, g) = e(H(m), y): both sides equal e(H(m), g)ˣ iff the signature is genuine. Even better, signatures multiply: σ₁σ₂ verifies against the product of public keys — thousands of signatures compress into 32 bytes with one verification, which is why Ethereum’s consensus layer runs on BLS.',
+      goal: 'Commit the verification equality and the aggregation algebra that makes BLS scale.',
+      goldNodeIds: ['s2', 'x3', 'x4'],
+      elicitation: 'code-cell',
+      hints: [
+        'Bilinearity: e(H(m)ˣ, g) = e(H(m), g)ˣ = e(H(m), gˣ) — the public key side reconstructs the same exponent.',
+        'Aggregation: exponents add when elements multiply — (x₁ + x₂) hides inside one compact signature.',
+      ],
+    },
+    {
+      id: 'scene-5-3-3',
+      order: 3,
+      title: 'The price of pairing-friendliness',
+      narration:
+        'Pairings exist only on special curves with small embedding degree — and that same structure that permits the pairing also moves the discrete logarithm into a finite field where index calculus applies. Pairing-friendly curves must therefore be larger for equivalent security, pairing computation costs orders of magnitude more than scalar multiplication, and curve selection is a minefield of constraints. Bilinearity is powerful precisely because it is rare.',
+      goal: 'Commit the trade: the embedding degree that enables pairings also caps their security per bit, and the engineering cost that follows.',
+      goldNodeIds: ['s3', 'x5', 'x6'],
+      elicitation: 'code-cell',
+      hints: [
+        'The pairing itself transports DLOG into the target finite field — security is min(curve, field).',
+        'BN254/BLS12-381 parameter choices balance embedding degree against field size — deliberate compromises.',
+      ],
+    },
+  ],
+  goldTree: {
+    labSlug: 'pairing-based-cryptography',
+    rootId: 'g1',
+    version: 1,
+    prunedNodeIds: [],
+    activePath: ['g1', 's1', 's2', 's3', 'x1', 'x2', 'x3', 'x4', 'x5', 'x6'],
+    nodes: [
+      { id: 'g1', label: 'Weigh what pairings enable against what they cost',
+        content: 'Exponent multiplication, BLS and aggregation, pairing-friendly curve constraints.',
+        kind: 'goal', status: 'confirmed', parentId: null },
+      { id: 's1', label: 'Bilinearity multiplies hidden exponents',
+        content: 'e(gᵃ, gᵇ) = e(g, g)ᵃᵇ — one product in the exponent, publicly computable.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 's2', label: 'BLS and aggregation fall out',
+        content: 'One-equality verification and multiplicative compression of signatures.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 's3', label: 'Pairing-friendliness is a constraint',
+        content: 'Embedding degree enables the pairing and caps security — size and cost follow.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 'x1', label: 'Exactly one multiplication',
+        content: 'The output group cannot pair again — compositions stop at degree two.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x2', label: 'Hiddenness preserved',
+        content: 'Products become testable; the exponents themselves remain discrete-log protected.',
+        kind: 'evidence', status: 'confirmed' },
+      { id: 'x3', label: 'Verification equality',
+        content: 'e(H(m)ˣ, g) = e(H(m), gˣ) — validity collapses to one pairing comparison.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x4', label: 'Multiplicative aggregation',
+        content: 'σ₁σ₂ pairs against the key product — n signatures, one verification.',
+        kind: 'evidence', status: 'confirmed' },
+      { id: 'x5', label: 'Embedding degree transport',
+        content: 'The pairing maps DLOG into a finite field — index calculus pressure returns.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x6', label: 'Size and speed penalty',
+        content: 'Larger fields for equivalent security; pairing cost ≫ scalar multiplication.',
+        kind: 'evidence', status: 'confirmed' },
+    ],
+    edges: [
+      { from: 'g1', to: 's1', relation: 'elaborates' },
+      { from: 's1', to: 's2', relation: 'depends-on' },
+      { from: 's2', to: 's3', relation: 'depends-on' },
+      { from: 's1', to: 'x1', relation: 'elaborates' },
+      { from: 's1', to: 'x2', relation: 'elaborates' },
+      { from: 's2', to: 'x3', relation: 'elaborates' },
+      { from: 's2', to: 'x4', relation: 'elaborates' },
+      { from: 's3', to: 'x5', relation: 'elaborates' },
+      { from: 's3', to: 'x6', relation: 'elaborates' },
+    ],
+  },
+};
