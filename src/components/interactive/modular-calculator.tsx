@@ -67,7 +67,7 @@ export function ModularCalculator() {
           <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
             Value $a$
           </label>
-          <input
+          <input aria-label="Value a"
             type="number"
             value={a}
             onChange={(e) => setA(parseInt(e.target.value) || 0)}
@@ -78,7 +78,7 @@ export function ModularCalculator() {
           <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
             Value $b$ / Exponent
           </label>
-          <input
+          <input aria-label="Value b / Exponent"
             type="number"
             value={b}
             onChange={(e) => setB(parseInt(e.target.value) || 0)}
@@ -89,7 +89,7 @@ export function ModularCalculator() {
           <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
             Modulus $m$
           </label>
-          <input
+          <input aria-label="Modulus m"
             type="number"
             min="1"
             value={m}

@@ -69,7 +69,7 @@ export function RSADemo() {
           <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
             <FormattedText text="Prime $p$" />
           </label>
-          <input
+          <input aria-label="Input"
             type="number"
             min="2"
             value={p}
@@ -82,7 +82,7 @@ export function RSADemo() {
           <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
             <FormattedText text="Prime $q$" />
           </label>
-          <input
+          <input aria-label="Input"
             type="number"
             min="2"
             value={q}
@@ -95,7 +95,7 @@ export function RSADemo() {
           <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
             <FormattedText text="Public Exponent $e$" />
           </label>
-          <input
+          <input aria-label="Input"
             type="number"
             min="2"
             value={e}
@@ -151,7 +151,7 @@ export function RSADemo() {
             <label className="block font-sans font-medium text-zinc-700 dark:text-zinc-300 mb-1">
               <FormattedText text={`Message integer $m$ ($0 \\le m < ${n}$)`} />
             </label>
-            <input
+            <input aria-label="Input"
               type="number"
               min="0"
               max={n - 1}

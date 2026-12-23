@@ -40,7 +40,7 @@ export function SequenceZone({ placed, locked, onInsert, onReorder, onRemove }: 
   if (locked) {
     return (
       <div
-        className="space-y-2 rounded-xl border border-emerald-300 bg-emerald-50/50 p-3 dark:border-emerald-800/60 dark:bg-emerald-950/20"
+        className="space-y-2 rounded-xl border border-emerald-300 bg-emerald-50/50 p-3 dark:border-emerald-800/60 dark:bg-emerald-950/60"
         aria-label="Completed sequence"
       >
         <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">
@@ -51,7 +51,7 @@ export function SequenceZone({ placed, locked, onInsert, onReorder, onRemove }: 
             <div
               key={`${block.id}-${i}`}
               title={block.caption}
-              className="w-full rounded-lg border border-emerald-200 bg-emerald-100/60 px-3 py-2 font-mono text-xs text-emerald-900 sm:text-sm dark:border-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-100"
+              className="w-full rounded-lg border border-emerald-200 bg-emerald-100/60 px-3 py-2 font-mono text-xs text-emerald-900 sm:text-sm dark:border-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-100"
             >
               {block.code}
             </div>
