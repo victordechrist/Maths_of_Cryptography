@@ -122,8 +122,16 @@ export function ConsensusWorkspace({ task }: ConsensusWorkspaceProps) {
     const key = `${task.labSlug}:${scene.id}`;
     if (sceneViewCommitted.has(key)) return;
     sceneViewCommitted.add(key);
+    // Persistent dedup: the read-marker must be committed at most once per
+    // scene per tree — revisiting or reloading must not stack duplicates
+    // (they clutter the tree and distort analytics).
+    const content = `Read scene ${scene.order}: "${scene.title}"`;
+    const already = graph.nodes.some(
+      (n) => n.sceneId === scene.id && n.kind === 'evidence' && n.content === content,
+    );
+    if (already) return;
     autoCommitThought(task.labSlug, {
-      content: `Read scene ${scene.order}: "${scene.title}"`,
+      content,
       kind: 'evidence',
       sceneId: scene.id,
     });
