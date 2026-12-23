@@ -25,6 +25,16 @@ export const EXERCISE_KEYS: Record<string, Record<string, ExerciseStepKey>> = {
     'l1-2-s2': { solution: ['b1', 'b2', 'b3'], distractors: ['b4'] },
     'l1-2-s3': { solution: ['b1', 'b2', 'b3', 'b4', 'b5'], distractors: ['b6'] },
   },
+  'primes-and-primality-testing': {
+    'l1-3-s1': { solution: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'], distractors: ['b8'] },
+    'l1-3-s2': { solution: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'], distractors: ['b8'] },
+    'l1-3-s3': { solution: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'], distractors: ['b8'] },
+  },
+  'chinese-remainder-theorem': {
+    'l1-4-s1': { solution: ['b1', 'b2', 'b3', 'b4', 'b5'], distractors: ['b6'] },
+    'l1-4-s2': { solution: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8'], distractors: ['b9'] },
+    'l1-4-s3': { solution: ['b1', 'b2', 'b3', 'b4', 'b5'], distractors: ['b6'] },
+  },
 };
 
 export function getExerciseStepKey(labSlug: string, stepId: string): ExerciseStepKey | undefined {
