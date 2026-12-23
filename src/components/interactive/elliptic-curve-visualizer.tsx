@@ -63,7 +63,7 @@ export function EllipticCurveVisualizer() {
           <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
             Parameter $a$
           </label>
-          <input
+          <input aria-label="Parameter a"
             type="number"
             value={a}
             onChange={(e) => setA(parseInt(e.target.value) || 0)}
@@ -75,7 +75,7 @@ export function EllipticCurveVisualizer() {
           <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
             Parameter $b$
           </label>
-          <input
+          <input aria-label="Parameter b"
             type="number"
             value={b}
             onChange={(e) => setB(parseInt(e.target.value) || 0)}
@@ -90,7 +90,7 @@ export function EllipticCurveVisualizer() {
           <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
             Point $P$ ($x_1 = {px}$)
           </label>
-          <input
+          <input aria-label="Point P (x_1 = )"
             type="range"
             min="-3"
             max="4"
@@ -108,7 +108,7 @@ export function EllipticCurveVisualizer() {
           <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
             Point $Q$ ($x_2 = {qx}$)
           </label>
-          <input
+          <input aria-label="Point Q (x_2 = )"
             type="range"
             min="-3"
             max="4"

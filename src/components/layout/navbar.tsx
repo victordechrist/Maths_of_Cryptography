@@ -45,7 +45,7 @@ export function Navbar() {
   )
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-50 w-full border-b bg-background">
       <div className="container flex h-16 items-center justify-between px-4 sm:px-8 max-w-7xl mx-auto">
         <Link href="/" className="flex items-center gap-2 font-bold text-base sm:text-lg tracking-tight">
           <Shield className="h-5 w-5 text-primary shrink-0" />

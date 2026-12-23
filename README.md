@@ -223,3 +223,16 @@ The consensus thought-tree can optionally show an advisory LLM rating (`sure` / 
 | `NEXT_PUBLIC_MOC_PROCESS_EVAL_AUTO` | `1` to enable | Also rate auto-committed (templated) nodes — off by default. |
 
 Create keys in [Google AI Studio](https://aistudio.google.com/) or the [Groq console](https://console.groq.com/), and set the variables in your Vercel project settings (and `.env.local` for development — never commit keys).
+
+## 🚢 Deployment runbook
+
+**Stack:** Next.js 16 on Vercel + Postgres (any managed provider) + optional Resend (email) + optional Gemini/Groq (AI features).
+
+1. **Database.** Provision Postgres. Run migrations against it: `DATABASE_URL=... npx prisma migrate deploy`. Vercel: add `DATABASE_URL` in project env vars.
+2. **Required env:** `DATABASE_URL`, `AUTH_SECRET` (≥32 random chars, `openssl rand -hex 32`), `NEXT_PUBLIC_SITE_URL` (canonical origin — used in email links, OG metadata, sitemap).
+3. **Email (production-required).** Without `RESEND_API_KEY` verification/reset links are only logged server-side and users cannot verify. Set `RESEND_API_KEY` and `MAIL_FROM` (a verified sending domain).
+4. **AI features (optional).** `MOC_EVAL_PROVIDER` + `GEMINI_API_KEY` or `GROQ_API_KEY` enable consensus evaluation and the course assistant. Unset = features hide cleanly. `MOC_ASSISTANT_ENABLED=false` is the assistant kill switch.
+5. **Admin users.** Roles live in the `User.role` column (`STUDENT`/`ADMIN`). Promote with SQL: `UPDATE "User" SET role='ADMIN' WHERE email='...'`.
+6. **Smoke check after deploy:** `SMOKE_BASE_URL=https://your-deployment node e2e/smoke.mjs` (needs `DATABASE_URL` pointing at the same database).
+
+**Security posture:** CSP + frame-ancestors deny embedding, `no-store` on all `/api/*`, rate limits enforced in the database, answer keys never shipped to the client.
