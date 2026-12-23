@@ -15,17 +15,39 @@ Mirroring the design language and component structure of modern open courseware 
 ### Setup Commands
 ```bash
 # 1. Clone the repository
-git clone https://github.com/organization/mathematics-of-cryptography.x
-cd mathematics-of-cryptography
+git clone https://github.com/victordechrist/Maths_of_Cryptography.git
+cd Maths_of_Cryptography
 
 # 2. Install dependencies
 npm install
 
-# 3. Start the development server
+# 3. Configure environment (see Environment below)
+cp .env.example .env
+
+# 4. Apply database migrations
+npm run db:migrate
+
+# 5. Start the development server
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+### Environment & Database
+
+Accounts, sync, and instructor tooling require a Postgres database. Copy `.env.example` to `.env` and set:
+
+- `DATABASE_URL` — Postgres connection string (local dev example: `postgresql://postgres:postgres@localhost:5432/moc`)
+- `AUTH_SECRET` — session signing secret, at least 32 random chars (`openssl rand -hex 32`)
+- `RESEND_API_KEY` (optional) — transactional email provider; without it, verification/reset links are printed to the server log in development
+- `MOC_EVAL_PROVIDER` / `GEMINI_API_KEY` / `GROQ_API_KEY` (optional) — enable LLM evaluation of consensus thoughts
+
+Useful scripts:
+
+- `npm run db:migrate` — apply migrations to a dev database (`prisma migrate dev`)
+- `npm run db:deploy` — apply migrations in production (`prisma migrate deploy`); run this as the release step on deploys that include schema changes
+
+Learning content, interactive demos, exercises, and consensus trees still work fully without accounts — everything is localStorage-first; accounts add verified cross-device sync.
 
 ---
 
@@ -41,12 +63,12 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-## 🔒 Zero External Dependencies / Backend Requirements
+## 🔒 Local-first Learning / Optional Backend
 
-This courseware is completely **self-contained and zero-backend**:
-- **No Database**: All course metadata, syllabus structures, lesson content, and quizzes are stored in strongly typed TypeScript modules in `src/data/`.
+The learning experience is **local-first**; accounts and sync are optional additions:
+- **Course content needs no database**: All course metadata, syllabus structures, lesson content, and quizzes are stored in strongly typed TypeScript modules in `src/data/`. (Account/sync data uses Postgres.)
 - **No Environment Variables / API Keys Required**: All interactive cryptographic tools (Caesar cipher, Frequency analysis, Modular arithmetic, Diffie-Hellman key exchange, RSA key generator, and Elliptic curve point addition) are pure client-side algorithms.
-- **No Authentication Required**: User progress is stored locally in the browser's `localStorage`.
+- **No Authentication Required for learning**: User progress is stored locally in the browser's `localStorage` and syncs to the server only for verified signed-in users.
 
 ---
 

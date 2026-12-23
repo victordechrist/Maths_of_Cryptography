@@ -29,8 +29,11 @@ export function Footer() {
           <Link href="/about" className="hover:text-foreground transition-colors">
             About
           </Link>
+          <Link href="/privacy" className="hover:text-foreground transition-colors">
+            Privacy
+          </Link>
           <a
-            href="https://github.com/victordeman/Introduction-to-AI"
+            href="https://github.com/victordechrist/Maths_of_Cryptography"
             target="_blank"
             rel="noopener noreferrer"
             className="hover:text-foreground transition-colors"
