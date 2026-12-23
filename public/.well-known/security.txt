@@ -1,0 +1,4 @@
+Contact: https://github.com/victordechrist/Maths_of_Cryptography/security/advisories/new
+Preferred-Languages: en
+Canonical: https://maths-of-cryptography-ashen.vercel.app/.well-known/security.txt
+Expires: 2027-12-31T00:00:00.000Z

@@ -53,7 +53,7 @@ export function DiffieHellmanDemo() {
             <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
               <FormattedText text="Prime Modulus ($p$)" />
             </label>
-            <input
+            <input aria-label="Input"
               type="number"
               min="3"
               value={p}
@@ -65,7 +65,7 @@ export function DiffieHellmanDemo() {
             <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
               <FormattedText text="Generator ($g$)" />
             </label>
-            <input
+            <input aria-label="Input"
               type="number"
               min="2"
               value={g}
@@ -93,7 +93,7 @@ export function DiffieHellmanDemo() {
             <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
               <FormattedText text="Alice's Secret Key ($a$)" />
             </label>
-            <input
+            <input aria-label="Input"
               type="number"
               min="1"
               value={aSecret}
@@ -125,7 +125,7 @@ export function DiffieHellmanDemo() {
             <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
               <FormattedText text="Bob's Secret Key ($b$)" />
             </label>
-            <input
+            <input aria-label="Input"
               type="number"
               min="1"
               value={bSecret}

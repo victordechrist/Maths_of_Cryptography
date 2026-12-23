@@ -122,7 +122,7 @@ export default function ChallengesPage() {
               key={ch.id}
               className={`p-6 rounded-xl border transition-all ${
                 isSolved
-                  ? "border-emerald-300 dark:border-emerald-900/60 bg-emerald-50/20 dark:bg-emerald-950/10"
+                  ? "border-emerald-300 dark:border-emerald-900/60 bg-emerald-50/20 dark:bg-emerald-950/60"
                   : "border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900"
               }`}
             >
@@ -198,7 +198,7 @@ export default function ChallengesPage() {
                   <div
                     className={`text-xs p-3 rounded-lg border flex items-center gap-2 ${
                       fb.success
-                        ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-900 text-emerald-900 dark:text-emerald-200 font-medium"
+                        ? "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-900 text-emerald-900 dark:text-emerald-200 font-medium"
                         : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-900 text-red-900 dark:text-red-200"
                     }`}
                   >

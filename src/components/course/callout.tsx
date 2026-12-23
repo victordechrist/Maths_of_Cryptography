@@ -46,7 +46,7 @@ const config: Record<
   tip: {
     icon: Lightbulb,
     defaultTitle: "Tip",
-    styles: "bg-emerald-50/50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900 text-emerald-900 dark:text-emerald-100",
+    styles: "bg-emerald-50/50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-900 text-emerald-900 dark:text-emerald-100",
     titleStyle: "text-emerald-900 dark:text-emerald-200",
   },
 }

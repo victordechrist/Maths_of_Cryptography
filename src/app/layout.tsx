@@ -18,9 +18,27 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 })
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://maths-of-cryptography-ashen.vercel.app"
+
 export const metadata: Metadata = {
-  title: "Mathematics of Cryptography",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "Mathematics of Cryptography",
+    template: "%s | Mathematics of Cryptography",
+  },
   description: "A modern course platform on foundational number theory, abstract algebra, and modern cryptography.",
+  openGraph: {
+    type: "website",
+    url: siteUrl,
+    siteName: "Mathematics of Cryptography",
+    title: "Mathematics of Cryptography",
+    description: "Interactive course on number theory, abstract algebra, and modern cryptography — from classical ciphers to lattices and zero-knowledge proofs.",
+  },
+  twitter: {
+    card: "summary",
+    title: "Mathematics of Cryptography",
+    description: "Interactive course on number theory, abstract algebra, and modern cryptography.",
+  },
 }
 
 export default function RootLayout({

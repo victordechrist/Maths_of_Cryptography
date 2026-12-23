@@ -160,7 +160,7 @@ export function QuizComponent({ quiz }: QuizComponentProps) {
                         onClick={() => handleSelectOption(q.id, opt.id)}
                         className={`w-full text-left p-3 text-sm rounded-lg border transition-colors flex items-start gap-3 ${optStyle}`}
                       >
-                        <span className="font-mono text-xs text-zinc-500 uppercase mt-0.5">
+                        <span className="font-mono text-xs text-zinc-600 dark:text-zinc-400 uppercase mt-0.5">
                           {opt.id}.
                         </span>
                         <div className="flex-1">
