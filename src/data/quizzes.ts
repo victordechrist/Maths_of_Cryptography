@@ -955,5 +955,581 @@ export const QUIZZES: Record<string, Quiz> = {
         "hint": "Completeness: honest prover convinces. Soundness: cheater cannot. ZK: verifier learns nothing extra."
       }
     ]
+  },
+  "primes-and-primality-testing": {
+    "lessonSlug": "primes-and-primality-testing",
+    "title": "Check Your Understanding: Primality",
+    "description": "Test your knowledge on trial division bounds, the sieve, and probabilistic primality testing.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "numeric",
+        "prompt": "Find the smallest prime factor of $851$.",
+        "hint": "Run trial division upward: test primes $\\le \\sqrt{851} \\approx 29$."
+      },
+      {
+        "id": "q2",
+        "type": "multiple-choice",
+        "prompt": "Why does repeating the Miller–Rabin test with independent random bases make a cryptographic system safe to use the result?",
+        "options": [
+          {
+            "id": "a",
+            "label": "Each round halves the error probability"
+          },
+          {
+            "id": "b",
+            "label": "Composite numbers have at least 3/4 of bases as witnesses, so error drops as $(1/4)^k$"
+          },
+          {
+            "id": "c",
+            "label": "After enough rounds the test becomes deterministic"
+          },
+          {
+            "id": "d",
+            "label": "Random bases eliminate all liar bases permanently"
+          }
+        ]
+      }
+    ]
+  },
+  "chinese-remainder-theorem": {
+    "lessonSlug": "chinese-remainder-theorem",
+    "title": "Check Your Understanding: CRT",
+    "description": "Assess your understanding of CRT existence conditions and the constructive solution.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "numeric",
+        "prompt": "Find the smallest non-negative $x$ with $x \\equiv 2 \\pmod 3$ and $x \\equiv 3 \\pmod 5$.",
+        "hint": "List numbers $\\equiv 3 \\pmod 5$: 3, 8, 13, … and test mod 3."
+      },
+      {
+        "id": "q2",
+        "type": "multiple-choice",
+        "prompt": "In the CRT construction $x = \\sum a_i M_i y_i$ with $M_i = \\prod_{j \\ne i} m_j$, why does $y_i = M_i^{-1} \\bmod m_i$ always exist?",
+        "options": [
+          {
+            "id": "a",
+            "label": "Because $m_i$ is always prime"
+          },
+          {
+            "id": "b",
+            "label": "Because the moduli are pairwise coprime, so $\gcd(M_i, m_i) = 1$"
+          },
+          {
+            "id": "c",
+            "label": "Because $M_i$ is smaller than $m_i$"
+          },
+          {
+            "id": "d",
+            "label": "Because $a_i$ is non-zero"
+          }
+        ]
+      }
+    ]
+  },
+  "group-theory-cyclic-groups": {
+    "lessonSlug": "group-theory-cyclic-groups",
+    "title": "Check Your Understanding: Cyclic Groups",
+    "description": "Test your knowledge of element orders, Lagrange's theorem, and generators.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "numeric",
+        "prompt": "What is the multiplicative order of $2$ in $(\\mathbb{Z}/11\\mathbb{Z})^*$?",
+        "hint": "Compute successive powers of 2 mod 11 until you reach 1."
+      },
+      {
+        "id": "q2",
+        "type": "multiple-choice",
+        "prompt": "Lagrange's theorem implies that in $(\\mathbb{Z}/p\\mathbb{Z})^*$ every element order divides $p-1$. Why is this cryptographically important?",
+        "options": [
+          {
+            "id": "a",
+            "label": "It makes all elements generators"
+          },
+          {
+            "id": "b",
+            "label": "It means order search only needs to test divisors of $p-1$, and small factors of $p-1$ create small-subgroup attack surface"
+          },
+          {
+            "id": "c",
+            "label": "It guarantees $p-1$ is always prime"
+          },
+          {
+            "id": "d",
+            "label": "It makes exponentiation faster"
+          }
+        ]
+      }
+    ]
+  },
+  "ring-theory-polynomials": {
+    "lessonSlug": "ring-theory-polynomials",
+    "title": "Check Your Understanding: Polynomial Rings",
+    "description": "Assess polynomial arithmetic over finite fields and the role of irreducibles.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "numeric",
+        "prompt": "Over $\\mathbb{F}_7[x]$, what is the degree of the product of a degree-3 polynomial and a degree-4 polynomial?",
+        "hint": "Degrees add under multiplication when leading coefficients are nonzero."
+      },
+      {
+        "id": "q2",
+        "type": "multiple-choice",
+        "prompt": "Why does polynomial long division with remainder always work in $\\mathbb{F}_p[x]$?",
+        "options": [
+          {
+            "id": "a",
+            "label": "Because polynomials have integer coefficients"
+          },
+          {
+            "id": "b",
+            "label": "Because every nonzero coefficient in $\mathbb{F}_p$ has a multiplicative inverse, so leading terms can always be cancelled"
+          },
+          {
+            "id": "c",
+            "label": "Because polynomial degrees are finite"
+          },
+          {
+            "id": "d",
+            "label": "Because $\mathbb{F}_p$ is small"
+          }
+        ]
+      }
+    ]
+  },
+  "finite-fields-galois-fields": {
+    "lessonSlug": "finite-fields-galois-fields",
+    "title": "Check Your Understanding: Finite Fields",
+    "description": "Test GF(2^n) arithmetic: XOR addition, reduction, and inversion.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "numeric",
+        "prompt": "In GF($2^8$), compute the sum $0x53 + 0xCA$ (as a decimal integer).",
+        "hint": "Addition in GF($2^n$) is bitwise XOR — no carries."
+      },
+      {
+        "id": "q2",
+        "type": "multiple-choice",
+        "prompt": "Why must the reduction polynomial in GF($2^8$) be irreducible?",
+        "options": [
+          {
+            "id": "a",
+            "label": "Irreducibility makes multiplication faster"
+          },
+          {
+            "id": "b",
+            "label": "A reducible modulus creates zero divisors — nonzero elements with no inverse, so the structure is not a field"
+          },
+          {
+            "id": "c",
+            "label": "Only irreducible polynomials fit in 8 bits"
+          },
+          {
+            "id": "d",
+            "label": "It is required for the XOR addition to work"
+          }
+        ]
+      }
+    ]
+  },
+  "classical-ciphers-cryptanalysis": {
+    "lessonSlug": "classical-ciphers-cryptanalysis",
+    "title": "Check Your Understanding: Classical Ciphers",
+    "description": "Test cryptanalysis fundamentals: keyspaces and statistical attacks.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "numeric",
+        "prompt": "How many distinct keys does the Caesar cipher have (excluding the zero shift)?",
+        "hint": "The alphabet has 26 letters; a shift of 0 is the identity."
+      },
+      {
+        "id": "q2",
+        "type": "multiple-choice",
+        "prompt": "Why does frequency analysis defeat monoalphabetic substitution without any key search?",
+        "options": [
+          {
+            "id": "a",
+            "label": "Because substitution ciphers reuse keys"
+          },
+          {
+            "id": "b",
+            "label": "Because substitution permutes letter identities but preserves letter frequencies exactly, so the ciphertext histogram reveals the plaintext statistics"
+          },
+          {
+            "id": "c",
+            "label": "Because English has only 26 letters"
+          },
+          {
+            "id": "d",
+            "label": "Because the cipher is not polyalphabetic"
+          }
+        ]
+      }
+    ]
+  },
+  "stream-ciphers-lfsr": {
+    "lessonSlug": "stream-ciphers-lfsr",
+    "title": "Check Your Understanding: Stream Ciphers & LFSRs",
+    "description": "Assess keystream security logic and LFSR structure.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "numeric",
+        "prompt": "What is the maximum possible period (in output bits) of a 8-bit LFSR with well-chosen taps?",
+        "hint": "The all-zero state maps to itself — it is excluded from the cycle."
+      },
+      {
+        "id": "q2",
+        "type": "multiple-choice",
+        "prompt": "Two messages are encrypted with the same keystream in a stream cipher. What does XORing the ciphertexts reveal?",
+        "options": [
+          {
+            "id": "a",
+            "label": "Nothing — the keystream still protects both"
+          },
+          {
+            "id": "b",
+            "label": "The XOR of the two plaintexts directly — the keystream cancels completely"
+          },
+          {
+            "id": "c",
+            "label": "The key"
+          },
+          {
+            "id": "d",
+            "label": "Only the lengths of the messages"
+          }
+        ]
+      }
+    ]
+  },
+  "block-ciphers-aes-math": {
+    "lessonSlug": "block-ciphers-aes-math",
+    "title": "Check Your Understanding: AES Mathematics",
+    "description": "Test the round operations and their security roles.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "numeric",
+        "prompt": "How many bytes does the AES state hold?",
+        "hint": "The state is a 4×4 byte matrix."
+      },
+      {
+        "id": "q2",
+        "type": "multiple-choice",
+        "prompt": "Which AES operation provides the cipher's only source of nonlinearity?",
+        "options": [
+          {
+            "id": "a",
+            "label": "ShiftRows"
+          },
+          {
+            "id": "b",
+            "label": "MixColumns"
+          },
+          {
+            "id": "c",
+            "label": "SubBytes"
+          },
+          {
+            "id": "d",
+            "label": "AddRoundKey"
+          }
+        ]
+      }
+    ]
+  },
+  "hash-functions-mac": {
+    "lessonSlug": "hash-functions-mac",
+    "title": "Check Your Understanding: Hashes & MACs",
+    "description": "Assess collision economics, length extension, and the HMAC fix.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "numeric",
+        "prompt": "How many bits of collision resistance does a 256-bit hash function offer (birthday bound)?",
+        "hint": "Collision search scales with the square root of the output space."
+      },
+      {
+        "id": "q2",
+        "type": "multiple-choice",
+        "prompt": "Why does HMAC compute $H((K \\oplus opad) \\| H((K \\oplus ipad) \\| m))$ instead of the simpler $H(K \\| m)$?",
+        "options": [
+          {
+            "id": "a",
+            "label": "Two hashes are faster than one"
+          },
+          {
+            "id": "b",
+            "label": "The nested structure defeats length-extension attacks: the inner hash output is sealed inside a keyed outer hash whose state the attacker cannot continue"
+          },
+          {
+            "id": "c",
+            "label": "It compresses the message better"
+          },
+          {
+            "id": "d",
+            "label": "Because single hashing is not collision resistant"
+          }
+        ]
+      }
+    ]
+  },
+  "elgamal-digital-signatures": {
+    "lessonSlug": "elgamal-digital-signatures",
+    "title": "Check Your Understanding: ElGamal",
+    "description": "Test ephemeral-key encryption and nonce discipline.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "numeric",
+        "prompt": "With $p = 11$, $g = 2$, private key $x = 3$ (so $y = g^x = 8$), encrypt $m = 5$ with ephemeral $k = 2$: compute $c_2 = m \\cdot y^k \\bmod p$.",
+        "hint": "$y^k = 8^2 = 64 \\bmod 11 = 9$."
+      },
+      {
+        "id": "q2",
+        "type": "multiple-choice",
+        "prompt": "What happens when an ElGamal signer (or ECDSA signer) reuses the same ephemeral nonce $k$ for two different signatures?",
+        "options": [
+          {
+            "id": "a",
+            "label": "Nothing — the private key stays protected by the discrete log problem"
+          },
+          {
+            "id": "b",
+            "label": "The two signatures form a linear system from which the private key is fully recoverable"
+          },
+          {
+            "id": "c",
+            "label": "The signatures become invalid"
+          },
+          {
+            "id": "d",
+            "label": "Only the second signature is compromised"
+          }
+        ]
+      }
+    ]
+  },
+  "elliptic-curves-real-finite-fields": {
+    "lessonSlug": "elliptic-curves-real-finite-fields",
+    "title": "Check Your Understanding: Elliptic Curves",
+    "description": "Test the group law and finite-field curve structure.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "numeric",
+        "prompt": "How many points (including the point at infinity) does the curve $y^2 = x^3 + 2x + 2$ have over $\\mathbb{F}_{17}$?",
+        "hint": "Count affine points by testing which $x$ yield quadratic residues, then add one for infinity."
+      },
+      {
+        "id": "q2",
+        "type": "multiple-choice",
+        "prompt": "What is the point at infinity $\\mathcal{O}$ in the elliptic curve group?",
+        "options": [
+          {
+            "id": "a",
+            "label": "A point at infinite distance used only in projective geometry, irrelevant to crypto"
+          },
+          {
+            "id": "b",
+            "label": "The group identity: $P + \mathcal{O} = P$, arising as the sum of any point with its vertical mirror image"
+          },
+          {
+            "id": "c",
+            "label": "The point $(0, 0)$ on the curve"
+          },
+          {
+            "id": "d",
+            "label": "An error condition meaning the addition failed"
+          }
+        ]
+      }
+    ]
+  },
+  "ecdh-ecdsa-protocols": {
+    "lessonSlug": "ecdh-ecdsa-protocols",
+    "title": "Check Your Understanding: ECDH & ECDSA",
+    "description": "Assess protocol mechanics and real-world failure modes.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "numeric",
+        "prompt": "Approximately how many bits of security does a well-chosen 256-bit elliptic curve offer against the best known attacks?",
+        "hint": "Generic group attacks cost the square root of the group order."
+      },
+      {
+        "id": "q2",
+        "type": "multiple-choice",
+        "prompt": "ECDSA verification computes $u_1 G + u_2 P$ and checks its x-coordinate against $r$. Algebraically, what is this computation doing?",
+        "options": [
+          {
+            "id": "a",
+            "label": "Decrypting the signature"
+          },
+          {
+            "id": "b",
+            "label": "Reconstructing the ephemeral point $kG$ without knowing $k$ — verification is ephemeral-point recovery in disguise"
+          },
+          {
+            "id": "c",
+            "label": "Generating a new key pair"
+          },
+          {
+            "id": "d",
+            "label": "Hashing the message a second time"
+          }
+        ]
+      }
+    ]
+  },
+  "pairing-based-cryptography": {
+    "lessonSlug": "pairing-based-cryptography",
+    "title": "Check Your Understanding: Pairings",
+    "description": "Test bilinearity and its applications.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "numeric",
+        "prompt": "How many pairing evaluations does standard BLS signature verification require?",
+        "hint": "Verification compares one pairing of the signature against one pairing of the hash and public key."
+      },
+      {
+        "id": "q2",
+        "type": "multiple-choice",
+        "prompt": "The defining property of a cryptographic pairing is bilinearity: $e(g^a, g^b) = e(g, g)^{ab}$. What new capability does this create?",
+        "options": [
+          {
+            "id": "a",
+            "label": "Faster exponentiation"
+          },
+          {
+            "id": "b",
+            "label": "One multiplication of hidden exponents becomes publicly computable — products of secrets can be tested without revealing them"
+          },
+          {
+            "id": "c",
+            "label": "Smaller keys than ordinary ECC"
+          },
+          {
+            "id": "d",
+            "label": "Resistance to quantum computers"
+          }
+        ]
+      }
+    ]
+  },
+  "lattice-based-cryptography-lwe": {
+    "lessonSlug": "lattice-based-cryptography-lwe",
+    "title": "Check Your Understanding: LWE",
+    "description": "Test the noise-as-security inversion of lattice cryptography.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "numeric",
+        "prompt": "In Regev encryption with modulus $q = 97$, what value is added to $v$ to encode the bit 1?",
+        "hint": "The bit is pushed to the far half of the ring: multiply by $\\lfloor q/2 \\rfloor$."
+      },
+      {
+        "id": "q2",
+        "type": "multiple-choice",
+        "prompt": "LWE encryption deliberately adds small random noise to every equation. Why is the noise essential rather than a weakness?",
+        "options": [
+          {
+            "id": "a",
+            "label": "Noise makes the ciphertexts smaller"
+          },
+          {
+            "id": "b",
+            "label": "Without noise the system is plain linear algebra — Gaussian elimination recovers the secret in polynomial time; noise forces attackers into lattice problems with no known efficient solution"
+          },
+          {
+            "id": "c",
+            "label": "Noise is required by the random oracle model"
+          },
+          {
+            "id": "d",
+            "label": "It prevents the sender from cheating"
+          }
+        ]
+      }
+    ]
+  },
+  "zero-knowledge-proofs": {
+    "lessonSlug": "zero-knowledge-proofs",
+    "title": "Check Your Understanding: Zero-Knowledge Proofs",
+    "description": "Assess sigma protocol structure and the simulation argument.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "numeric",
+        "prompt": "In a Schnorr protocol mod $q = 11$: secret $x = 7$, randomness $r = 5$, challenge $c = 3$. Compute the response $z = r + c \\cdot x \\bmod q$.",
+        "hint": "Compute $c \\cdot x = 21$ first, then add $r$."
+      },
+      {
+        "id": "q2",
+        "type": "multiple-choice",
+        "prompt": "How is the zero-knowledge property of the Schnorr protocol formally established?",
+        "options": [
+          {
+            "id": "a",
+            "label": "By encrypting the transcript"
+          },
+          {
+            "id": "b",
+            "label": "By a simulator that produces transcripts indistinguishable from real ones without knowing the secret — so real transcripts carry no information about it"
+          },
+          {
+            "id": "c",
+            "label": "By the difficulty of discrete logarithms alone"
+          },
+          {
+            "id": "d",
+            "label": "By hashing the challenge"
+          }
+        ]
+      }
+    ]
+  },
+  "homomorphic-encryption-mpc": {
+    "lessonSlug": "homomorphic-encryption-mpc",
+    "title": "Check Your Understanding: HE & MPC",
+    "description": "Test computation on hidden data: homomorphisms and secret sharing.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "numeric",
+        "prompt": "A secret $x = 30$ is additively shared mod $q = 100$ among 3 parties with random shares $s_1 = 45$, $s_2 = 17$. Compute the final share $s_3$.",
+        "hint": "The shares must sum to the secret mod $q$: $s_3 = x - s_1 - s_2$."
+      },
+      {
+        "id": "q2",
+        "type": "multiple-choice",
+        "prompt": "In Paillier encryption, multiplying two ciphertexts produces a ciphertext of the SUM of the plaintexts. What makes this valuable?",
+        "options": [
+          {
+            "id": "a",
+            "label": "It makes decryption faster"
+          },
+          {
+            "id": "b",
+            "label": "A server can add encrypted values without any key — computation happens entirely in ciphertext space and only the key holder reads results"
+          },
+          {
+            "id": "c",
+            "label": "It compresses the ciphertexts"
+          },
+          {
+            "id": "d",
+            "label": "It prevents replay attacks"
+          }
+        ]
+      }
+    ]
   }
 }
