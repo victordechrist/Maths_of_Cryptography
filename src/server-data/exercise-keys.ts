@@ -70,6 +70,21 @@ export const EXERCISE_KEYS: Record<string, Record<string, ExerciseStepKey>> = {
     'l3-4-s2': { solution: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6'], distractors: ['b7'] },
     'l3-4-s3': { solution: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6'], distractors: ['b7'] },
   },
+  'rsa-cryptosystem-factorization': {
+    'l4-1-s1': { solution: ['b1', 'b2', 'b3', 'b4', 'b5'], distractors: ['b6'] },
+    'l4-1-s2': { solution: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6'], distractors: ['b7'] },
+    'l4-1-s3': { solution: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8'], distractors: ['b9'] },
+  },
+  'diffie-hellman-discrete-log': {
+    'l4-2-s1': { solution: ['b1', 'b2'], distractors: ['b3'] },
+    'l4-2-s2': { solution: ['b1', 'b2'], distractors: ['b3'] },
+    'l4-2-s3': { solution: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6'], distractors: ['b7'] },
+  },
+  'elgamal-digital-signatures': {
+    'l4-3-s1': { solution: ['b1', 'b2', 'b3', 'b4', 'b5'], distractors: ['b6'] },
+    'l4-3-s2': { solution: ['b1', 'b2', 'b3'], distractors: ['b4'] },
+    'l4-3-s3': { solution: ['b1', 'b2'], distractors: ['b3'] },
+  },
 };
 
 export function getExerciseStepKey(labSlug: string, stepId: string): ExerciseStepKey | undefined {
