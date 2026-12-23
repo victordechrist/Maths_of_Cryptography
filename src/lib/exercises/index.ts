@@ -20,6 +20,9 @@ import { l4_3Exercise } from './lessons/l4-3';
 import { l5_1Exercise } from './lessons/l5-1';
 import { l5_2Exercise } from './lessons/l5-2';
 import { l5_3Exercise } from './lessons/l5-3';
+import { l6_1Exercise } from './lessons/l6-1';
+import { l6_2Exercise } from './lessons/l6-2';
+import { l6_3Exercise } from './lessons/l6-3';
 
 export const LAB_EXERCISES: Readonly<Record<string, LabExercise>> = {
   [l1_1Exercise.labSlug]: l1_1Exercise,
@@ -39,6 +42,9 @@ export const LAB_EXERCISES: Readonly<Record<string, LabExercise>> = {
   [l5_1Exercise.labSlug]: l5_1Exercise,
   [l5_2Exercise.labSlug]: l5_2Exercise,
   [l5_3Exercise.labSlug]: l5_3Exercise,
+  [l6_1Exercise.labSlug]: l6_1Exercise,
+  [l6_2Exercise.labSlug]: l6_2Exercise,
+  [l6_3Exercise.labSlug]: l6_3Exercise,
 };
 
 /** The exercise for a lesson, or undefined when the lesson has none. */

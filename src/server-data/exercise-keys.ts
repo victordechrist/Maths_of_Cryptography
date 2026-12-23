@@ -100,6 +100,21 @@ export const EXERCISE_KEYS: Record<string, Record<string, ExerciseStepKey>> = {
     'l5-3-s2': { solution: ['b1', 'b2', 'b3', 'b4'], distractors: ['b5'] },
     'l5-3-s3': { solution: ['b1', 'b2', 'b3', 'b4'], distractors: ['b5'] },
   },
+  'lattice-based-cryptography-lwe': {
+    'l6-1-s1': { solution: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6'], distractors: ['b7'] },
+    'l6-1-s2': { solution: ['b1', 'b2', 'b3', 'b4', 'b5'], distractors: ['b6'] },
+    'l6-1-s3': { solution: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'], distractors: ['b8'] },
+  },
+  'zero-knowledge-proofs': {
+    'l6-2-s1': { solution: ['b1', 'b2'], distractors: ['b3'] },
+    'l6-2-s2': { solution: ['b1', 'b2', 'b3', 'b4'], distractors: ['b5'] },
+    'l6-2-s3': { solution: ['b1', 'b2'], distractors: ['b3'] },
+  },
+  'homomorphic-encryption-mpc': {
+    'l6-3-s1': { solution: ['b1', 'b2', 'b3', 'b4', 'b5'], distractors: ['b6'] },
+    'l6-3-s2': { solution: ['b1', 'b2', 'b3'], distractors: ['b4'] },
+    'l6-3-s3': { solution: ['b1', 'b2'], distractors: ['b3'] },
+  },
 };
 
 export function getExerciseStepKey(labSlug: string, stepId: string): ExerciseStepKey | undefined {
