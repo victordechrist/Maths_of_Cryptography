@@ -5,6 +5,7 @@ import { syllabusModules, Lesson, Module } from "@/data/syllabus"
 import { allLessonDetails } from "@/data/lessons"
 import { QUIZZES } from "@/data/quizzes"
 import { Badge } from "@/components/ui/badge"
+import { AssistantPanel } from "@/components/assistant/AssistantPanel"
 import { Button } from "@/components/ui/button"
 import { Clock, BookOpen, CheckCircle2, ArrowRight, Code, Sparkles } from "lucide-react"
 import { CaesarCipher } from "@/components/interactive/caesar-cipher"
@@ -327,6 +328,7 @@ export default async function LessonDetailPage({ params }: { params: Promise<{ s
           </div>
         </div>
       </div>
+    <AssistantPanel lessonSlug={slug} />
     </div>
   )
 }

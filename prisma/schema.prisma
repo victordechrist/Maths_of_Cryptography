@@ -115,3 +115,13 @@ model VerifiedResult {
 
   @@index([userId, lessonSlug])
 }
+
+model AssistantUsage {
+  id        String   @id @default(cuid())
+  userId    String?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([ip, createdAt])
+}

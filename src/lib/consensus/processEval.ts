@@ -30,9 +30,33 @@ const CLIENT_TIMEOUT_MS = 10000; // slightly above the server's 8s
 
 const RATINGS = new Set<ProcessRating>(['sure', 'maybe', 'impossible']);
 
-/** True only when the build opted into live process evaluation. */
+// Runtime feature detection. The build-time env var is intentionally NOT the
+// source of truth: /api/consensus/status reports whether the server actually
+// has a provider key. loadProcessEvalStatus() populates the flag once per tab;
+// callers treat the pre-load state as disabled (fail silent).
+let serverEvalEnabled = false;
+let statusLoaded = false;
+
+/** True only after the server has confirmed evaluation is configured. */
 export function isProcessEvalEnabled(): boolean {
-  return process.env.NEXT_PUBLIC_MOC_PROCESS_EVAL === '1';
+  return serverEvalEnabled;
+}
+
+/** Fetch /api/consensus/status once and adopt its truth. Never throws. */
+export async function loadProcessEvalStatus(): Promise<boolean> {
+  if (statusLoaded || typeof window === 'undefined') return serverEvalEnabled;
+  statusLoaded = true;
+  try {
+    const res = await fetch('/api/consensus/status');
+    if (res.ok) {
+      const data = (await res.json()) as { evalEnabled?: boolean };
+      serverEvalEnabled = data.evalEnabled === true;
+    }
+  } catch {
+    serverEvalEnabled = false;
+  }
+  if (!serverEvalEnabled) statusLoaded = false; // retry next mount — could be transient
+  return serverEvalEnabled;
 }
 
 /**
