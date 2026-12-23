@@ -1,0 +1,103 @@
+import type { LabTask } from '../types';
+
+// Lesson 5.2 — ECDH and ECDSA: the algebra of the deployed protocols.
+export const l5_2Task: LabTask = {
+  labSlug: 'ecdh-ecdsa-protocols',
+  title: 'ECDH & ECDSA — the Algebra of Deployed ECC',
+  brief:
+    'Argue how the two dominant ECC protocols inherit curve security: ECDH as scalar-multiplication Diffie-Hellman, the ECDSA sign/verify algebraic loop that must close exactly, and why implementation randomness — not curve mathematics — is where real systems break.',
+  scenes: [
+    {
+      id: 'scene-5-2-1',
+      order: 1,
+      title: 'ECDH is scalar-multiplication DH',
+      narration:
+        'Alice publishes dₐ·G, Bob d_b·G; each multiplies the other’s point by their own scalar: dₐ·(d_b·G) = d_b·(dₐ·G) = (dₐd_b)·G. Scalars commute through scalar multiplication exactly as exponents did — the protocol is Diffie-Hellman transplanted into a group with no known subexponential attack, which is where the small keys come from.',
+      goal: 'Commit the transplanted commutativity argument and why curve groups make it stronger per bit.',
+      goldNodeIds: ['s1', 'x1', 'x2'],
+      elicitation: 'code-cell',
+      hints: [
+        'Scalar multiplication is associative in the scalar: dₐ·(d_b·G) = (dₐd_b)·G either way around.',
+        'The shared secret is the x-coordinate of the shared point — never transmitted, recomputed twice.',
+      ],
+    },
+    {
+      id: 'scene-5-2-2',
+      order: 2,
+      title: 'The ECDSA algebraic loop',
+      narration:
+        'Signing computes r from the ephemeral point and s = k⁻¹(z + rd). Verification rearranges: u₁ = z/s, u₂ = r/s, then checks x(u₁·G + u₂·P) = r. The algebra closes because u₁·G + u₂·P = ((z + rd)/s)·G = k·G — the very point r came from. Every symbol in verification exists to reconstruct that ephemeral point without knowing k.',
+      goal: 'Commit the reconstruction argument: verification is ephemeral-point recovery in disguise.',
+      goldNodeIds: ['s2', 'x3', 'x4'],
+      elicitation: 'code-cell',
+      hints: [
+        'P = d·G is the public key — u₂·P contributes the rd/s part of the reconstruction.',
+        'If even one term of s changes (drop rd, wrong inverse), the reconstruction lands on the wrong point.',
+      ],
+    },
+    {
+      id: 'scene-5-2-3',
+      order: 3,
+      title: 'Randomness failure kills real systems',
+      narration:
+        'ECDSA’s mathematics is unbroken — its implementations are not. Reusing k across two signatures exposes the private key by linear algebra; biased or predictable k leaks it statistically. The PS3 jailbreak and multiple Bitcoin wallet drains were pure nonce failures. RFC 6979 deterministic nonces exist precisely because fresh randomness is too fragile to trust.',
+      goal: 'Commit why the failure surface is randomness rather than the curve, and what deterministic nonces repair.',
+      goldNodeIds: ['s3', 'x5', 'x6'],
+      elicitation: 'code-cell',
+      hints: [
+        'Same r means same k — two equations, two unknowns, the private key falls out.',
+        'RFC 6979 derives k from the message and key deterministically — no reuse possible, no RNG needed.',
+      ],
+    },
+  ],
+  goldTree: {
+    labSlug: 'ecdh-ecdsa-protocols',
+    rootId: 'g1',
+    version: 1,
+    prunedNodeIds: [],
+    activePath: ['g1', 's1', 's2', 's3', 'x1', 'x2', 'x3', 'x4', 'x5', 'x6'],
+    nodes: [
+      { id: 'g1', label: 'Explain ECC protocols and their real failure surface',
+        content: 'ECDH transplant, ECDSA verification algebra, nonce fragility.',
+        kind: 'goal', status: 'confirmed', parentId: null },
+      { id: 's1', label: 'ECDH inherits curve hardness',
+        content: 'Scalar commutativity transplants DH into a stronger group.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 's2', label: 'ECDSA verification reconstructs the ephemeral point',
+        content: 'The check passes exactly when algebra reproduces k·G.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 's3', label: 'Randomness is the real attack surface',
+        content: 'Nonce reuse or bias defeats perfect mathematics — deterministic nonces answer.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 'x1', label: 'Scalar commutativity',
+        content: 'dₐ·(d_b·G) = (dₐd_b)·G — the shared point exists by algebra alone.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x2', label: 'ECDLP protection per bit',
+        content: 'Generic-only attacks keep keys small — the transplant is an upgrade, not a port.',
+        kind: 'evidence', status: 'confirmed' },
+      { id: 'x3', label: 'Verification reconstruction',
+        content: 'u₁·G + u₂·P = ((z + rd)/s)·G = k·G when s is genuine — the loop closes exactly.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x4', label: 'r as commitment to k',
+        content: 'Publishing x(k·G) commits the signer to the nonce without revealing it.',
+        kind: 'evidence', status: 'confirmed' },
+      { id: 'x5', label: 'Reuse extraction',
+        content: 'Equal r across signatures ⟹ linear system ⟹ private key — no curve mathematics needed.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x6', label: 'RFC 6979 repair',
+        content: 'Deterministic k derivation removes the RNG dependency entirely.',
+        kind: 'evidence', status: 'confirmed' },
+    ],
+    edges: [
+      { from: 'g1', to: 's1', relation: 'elaborates' },
+      { from: 's1', to: 's2', relation: 'depends-on' },
+      { from: 's2', to: 's3', relation: 'depends-on' },
+      { from: 's1', to: 'x1', relation: 'elaborates' },
+      { from: 's1', to: 'x2', relation: 'elaborates' },
+      { from: 's2', to: 'x3', relation: 'elaborates' },
+      { from: 's2', to: 'x4', relation: 'elaborates' },
+      { from: 's3', to: 'x5', relation: 'elaborates' },
+      { from: 's3', to: 'x6', relation: 'elaborates' },
+    ],
+  },
+};

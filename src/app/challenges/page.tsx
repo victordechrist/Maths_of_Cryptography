@@ -5,70 +5,22 @@ import { PageHeader, FormattedText } from "@/components/course"
 import { useCourseProgress } from "@/lib/progress"
 import { KeyRound, ShieldCheck, HelpCircle, CheckCircle2, Lock, Award, ArrowRight } from "lucide-react"
 
-interface Challenge {
-  id: string
-  title: string
-  level: "Beginner" | "Intermediate" | "Advanced"
-  topic: string
-  prompt: string
-  ciphertextOrGiven: string
-  hint: string
-  expectedAnswer: string
-  solutionExplanation: string
-}
-
-const CHALLENGES: Challenge[] = [
-  {
-    id: "ch1",
-    title: "Challenge 1: Decrypt the Caesar Shift",
-    level: "Beginner",
-    topic: "Classical Cryptography",
-    prompt: "An intercepted encrypted message reads below. Decrypt the message using frequency or brute-force shift analysis.",
-    ciphertextOrGiven: "KHOOR ZRUOG",
-    hint: "Try shift $k = 3$. Reverse shift each letter by subtracting 3 positions in the alphabet.",
-    expectedAnswer: "HELLO WORLD",
-    solutionExplanation: "Shifting each letter backward by 3 positions ($K \\to H, H \\to E, O \\to L, R \\to O, Z \\to W, U \\to R, G \\to D$) reveals 'HELLO WORLD'.",
-  },
-  {
-    id: "ch2",
-    title: "Challenge 2: Modular Inverse Extraction",
-    level: "Intermediate",
-    topic: "Number Theory",
-    prompt: "Compute the multiplicative inverse $x = 17^{-1} \\bmod 31$, i.e., the unique integer $x \\in [1, 30]$ satisfying $17x \\equiv 1 \\pmod{31}$.",
-    ciphertextOrGiven: "17 * x ≡ 1 (mod 31)",
-    hint: "Use the Extended Euclidean Algorithm on $(31, 17)$: $31 = 1(17) + 14 \\implies 17 = 1(14) + 3 \\implies 14 = 4(3) + 2 \\implies 3 = 1(2) + 1$.",
-    expectedAnswer: "11",
-    solutionExplanation: "$17 \\times 11 = 187 = 6 \\times 31 + 1 \\equiv 1 \\pmod{31}$. Thus $x = 11$.",
-  },
-  {
-    id: "ch3",
-    title: "Challenge 3: RSA Modulus & Totient Break",
-    level: "Intermediate",
-    topic: "Public-Key Infrastructure",
-    prompt: "An adversary uses public key $(e = 7, n = 143)$. Factor $n$ to determine $(p, q)$, compute $\\phi(n)$, and find private exponent $d = e^{-1} \\bmod \\phi(n)$.",
-    ciphertextOrGiven: "n = 143, e = 7",
-    hint: "$143 = 11 \\times 13$. $\\phi(143) = (11-1)(13-1) = 120$. Find $7^{-1} \\bmod 120$.",
-    expectedAnswer: "103",
-    solutionExplanation: "$p = 11, q = 13 \\implies \\phi(143) = 120$. $7 \\times 103 = 721 = 6 \\times 120 + 1 \\equiv 1 \\pmod{120}$. So $d = 103$.",
-  },
-  {
-    id: "ch4",
-    title: "Challenge 4: Diffie-Hellman Key Intercept",
-    level: "Advanced",
-    topic: "Key Exchange Protocols",
-    prompt: "Public parameters are $p = 23, g = 5$. Alice sends $A = 8$, Bob sends $B = 19$. Eve discovers Alice's secret key is $a = 6$. What is the shared secret $S$?",
-    ciphertextOrGiven: "p = 23, g = 5, A = 8, B = 19, a = 6",
-    hint: "Eve calculates shared secret $S = B^a \\bmod p = 19^6 \\bmod 23$.",
-    expectedAnswer: "2",
-    solutionExplanation: "$S = 19^6 \\bmod 23$. $19 \\equiv -4 \\pmod{23}$, so $(-4)^6 = 4096 \\equiv 2 \\pmod{23}$.",
-  },
-]
+import { CHALLENGES, Challenge } from "@/data/challenges"
 
 export default function ChallengesPage() {
   const { progress, recordChallengeSolved } = useCourseProgress()
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [showHints, setShowHints] = useState<Record<string, boolean>>({})
   const [feedback, setFeedback] = useState<Record<string, { success: boolean; msg: string }>>({})
+  const [verifying, setVerifying] = useState<Record<string, boolean>>({})
+  const [explanations, setExplanations] = useState<Record<string, string>>(() => {
+    if (typeof window === "undefined") return {}
+    try {
+      return JSON.parse(window.localStorage.getItem("moc:v1:challenge-explanations") || "{}")
+    } catch {
+      return {}
+    }
+  })
 
   const handleInputChange = (id: string, val: string) => {
     setAnswers((prev) => ({ ...prev, [id]: val }))
@@ -78,21 +30,55 @@ export default function ChallengesPage() {
     setShowHints((prev) => ({ ...prev, [id]: !prev[id] }))
   }
 
-  const handleVerify = (ch: Challenge) => {
-    const userVal = (answers[ch.id] || "").trim().toUpperCase()
-    const expected = ch.expectedAnswer.trim().toUpperCase()
-
-    if (userVal === expected) {
+  const handleVerify = async (ch: Challenge) => {
+    setVerifying((prev) => ({ ...prev, [ch.id]: true }))
+    try {
+      const res = await fetch("/api/challenge/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ challengeId: ch.id, answer: answers[ch.id] || "" }),
+      })
+      if (!res.ok) {
+        setFeedback((prev) => ({
+          ...prev,
+          [ch.id]: {
+            success: false,
+            msg: res.status === 429
+              ? "Too many attempts — slow down and try again later."
+              : "Verification unavailable — check your connection.",
+          },
+        }))
+        return
+      }
+      const data = await res.json()
+      if (data.correct) {
+        setFeedback((prev) => ({
+          ...prev,
+          [ch.id]: { success: true, msg: "Correct! Challenge solved." },
+        }))
+        if (typeof data.solutionExplanation === "string") {
+          setExplanations((prev) => {
+            const next = { ...prev, [ch.id]: data.solutionExplanation as string }
+            try {
+              window.localStorage.setItem("moc:v1:challenge-explanations", JSON.stringify(next))
+            } catch { /* best-effort cache */ }
+            return next
+          })
+        }
+        recordChallengeSolved(ch.id)
+      } else {
+        setFeedback((prev) => ({
+          ...prev,
+          [ch.id]: { success: false, msg: "Incorrect solution. Review the hints and try again." },
+        }))
+      }
+    } catch {
       setFeedback((prev) => ({
         ...prev,
-        [ch.id]: { success: true, msg: "Correct! Challenge solved." },
+        [ch.id]: { success: false, msg: "Network error — verification is unavailable right now." },
       }))
-      recordChallengeSolved(ch.id)
-    } else {
-      setFeedback((prev) => ({
-        ...prev,
-        [ch.id]: { success: false, msg: "Incorrect solution. Review the hints and try again." },
-      }))
+    } finally {
+      setVerifying((prev) => ({ ...prev, [ch.id]: false }))
     }
   }
 
@@ -185,10 +171,11 @@ export default function ChallengesPage() {
                   />
                   <button
                     type="button"
-                    onClick={() => handleVerify(ch)}
-                    className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm rounded-lg transition-colors flex items-center justify-center gap-1.5 shadow-sm shrink-0"
+                    onClick={() => void handleVerify(ch)}
+                    disabled={verifying[ch.id]}
+                    className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-medium text-sm rounded-lg transition-colors flex items-center justify-center gap-1.5 shadow-sm shrink-0"
                   >
-                    <span>Check Solution</span>
+                    <span>{verifying[ch.id] ? "Checking…" : "Check Solution"}</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
                   <button
@@ -224,12 +211,12 @@ export default function ChallengesPage() {
                   </div>
                 )}
 
-                {isSolved && (
+                {isSolved && explanations[ch.id] && (
                   <div className="text-xs bg-zinc-100 dark:bg-zinc-800/60 p-3 rounded-lg border-l-2 border-emerald-500 text-zinc-700 dark:text-zinc-300 space-y-1 mt-2">
                     <strong className="block text-zinc-900 dark:text-zinc-100">
                       Solution Breakdown:
                     </strong>
-                    <FormattedText text={ch.solutionExplanation} as="span" />
+                    <FormattedText text={explanations[ch.id]} as="span" />
                   </div>
                 )}
               </div>

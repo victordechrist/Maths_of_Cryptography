@@ -1,0 +1,103 @@
+import type { LabTask } from '../types';
+
+// Lesson 4.3 — ElGamal and digital signatures: randomness as a security primitive.
+export const l4_3Task: LabTask = {
+  labSlug: 'elgamal-digital-signatures',
+  title: 'ElGamal & Signatures — Randomness as a Security Primitive',
+  brief:
+    'Argue why ElGamal’s ephemeral randomness is structural rather than decorative: semantic security depends on it, decryption recovers the mask through the private key, and reusing a nonce — in encryption or signatures — converts randomness failure into total key compromise.',
+  scenes: [
+    {
+      id: 'scene-4-3-1',
+      order: 1,
+      title: 'Ephemeral randomness buys semantic security',
+      narration:
+        'Each encryption picks a fresh k, so identical messages produce different ciphertexts — no equality oracle exists for attackers. The ciphertext is a pair: c₁ carries the ephemeral key gᵏ, c₂ masks the message with the shared secret yᵏ. Without fresh randomness, ElGamal degenerates into deterministic encryption with textbook-RSA weaknesses.',
+      goal: 'Commit why the pair structure exists and what freshness of k actually purchases.',
+      goldNodeIds: ['s1', 'x1', 'x2'],
+      elicitation: 'code-cell',
+      hints: [
+        'Same m, different k → unrelated (c₁, c₂) — ciphertext equality reveals nothing.',
+        'yᵏ is a one-time Diffie-Hellman secret with the recipient — DH embedded in encryption.',
+      ],
+    },
+    {
+      id: 'scene-4-3-2',
+      order: 2,
+      title: 'Decryption as mask removal',
+      narration:
+        'The receiver recomputes the mask from c₁ alone: (c₁)ˣ = (gᵏ)ˣ = gᵏˣ = yᵏ. Dividing c₂ by this value unmasks the message. The private key never transmits, and the ephemeral randomness never needs protection after use — only the multiplication/division structure must align exactly.',
+      goal: 'Commit the exponent identity that makes receiver-side mask reconstruction possible.',
+      goldNodeIds: ['s2', 'x3', 'x4'],
+      elicitation: 'code-cell',
+      hints: [
+        'Exponent commutativity again: (gᵏ)ˣ = gᵏˣ = (gˣ)ᵏ = yᵏ — same mask, computed on the other side.',
+        'Removal is multiplication by the modular inverse — subtraction cannot undo multiplicative masking.',
+      ],
+    },
+    {
+      id: 'scene-4-3-3',
+      order: 3,
+      title: 'Nonce reuse is key compromise',
+      narration:
+        'Two encryptions sharing k share the mask yᵏ — dividing ciphertexts cancels it and leaks plaintext ratios. In signature schemes the failure is worse: the private key itself solves out of two linear equations. Sony’s PS3 ECDSA collapse came from exactly this. Freshness is not hygiene; it is the security proof’s load-bearing assumption.',
+      goal: 'Commit the cancellation mechanics for encryption and the linear-algebra key extraction for signatures.',
+      goldNodeIds: ['s3', 'x5', 'x6'],
+      elicitation: 'code-cell',
+      hints: [
+        'c₂/c₂′ = m/m′ — the mask divides out completely when k repeats.',
+        'Signatures: s₁ − s₂ eliminates the private-key term partially; one more step isolates k, then d.',
+      ],
+    },
+  ],
+  goldTree: {
+    labSlug: 'elgamal-digital-signatures',
+    rootId: 'g1',
+    version: 1,
+    prunedNodeIds: [],
+    activePath: ['g1', 's1', 's2', 's3', 'x1', 'x2', 'x3', 'x4', 'x5', 'x6'],
+    nodes: [
+      { id: 'g1', label: 'Account for randomness in ElGamal-family schemes',
+        content: 'Semantic security from freshness, decryption by mask algebra, reuse as total failure.',
+        kind: 'goal', status: 'confirmed', parentId: null },
+      { id: 's1', label: 'Fresh k = semantic security',
+        content: 'Randomized ciphertexts destroy equality oracles — determinism is the enemy.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 's2', label: 'Decryption removes the mask',
+        content: 'The receiver reconstructs yᵏ from c₁ alone — commutativity does the work.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 's3', label: 'Reuse converts to key theft',
+        content: 'Shared nonces cancel or solve out — randomness failure is cryptographic death.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 'x1', label: 'Pair ciphertext structure',
+        content: 'c₁ publishes the ephemeral key; c₂ carries the masked message — both required.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x2', label: 'Embedded Diffie-Hellman',
+        content: 'yᵏ is a DH shared secret per message — encryption inherits DH hardness.',
+        kind: 'evidence', status: 'confirmed' },
+      { id: 'x3', label: 'Mask reconstruction identity',
+        content: '(c₁)ˣ = yᵏ exactly — receiver needs no transmission of the randomness.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x4', label: 'Inverse multiplication unmasks',
+        content: 'c₂·(yᵏ)⁻¹ = m — the algebra must be multiplicative end to end.',
+        kind: 'evidence', status: 'confirmed' },
+      { id: 'x5', label: 'Mask cancellation ratio leak',
+        content: 'Repeated k: ciphertext division exposes plaintext ratios — known plaintext reveals all.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x6', label: 'Signature key extraction',
+        content: 'Two reused-nonce signatures yield k then the private key — the PS3 failure mode.',
+        kind: 'evidence', status: 'confirmed' },
+    ],
+    edges: [
+      { from: 'g1', to: 's1', relation: 'elaborates' },
+      { from: 's1', to: 's2', relation: 'depends-on' },
+      { from: 's2', to: 's3', relation: 'depends-on' },
+      { from: 's1', to: 'x1', relation: 'elaborates' },
+      { from: 's1', to: 'x2', relation: 'elaborates' },
+      { from: 's2', to: 'x3', relation: 'elaborates' },
+      { from: 's2', to: 'x4', relation: 'elaborates' },
+      { from: 's3', to: 'x5', relation: 'elaborates' },
+      { from: 's3', to: 'x6', relation: 'elaborates' },
+    ],
+  },
+};

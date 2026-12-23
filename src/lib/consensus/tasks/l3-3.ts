@@ -1,0 +1,103 @@
+import type { LabTask } from '../types';
+
+// Lesson 3.3 — why the AES round structure achieves confusion and diffusion.
+export const l3_3Task: LabTask = {
+  labSlug: 'block-ciphers-aes-math',
+  title: 'AES — Confusion, Diffusion, and the Round Structure',
+  brief:
+    'Argue the design logic of AES: Shannon’s confusion and diffusion as the goal, how SubBytes and ShiftRows+MixColumns deliver them, and why iterating the round a fixed number of times is what makes the cipher a pseudorandom permutation.',
+  scenes: [
+    {
+      id: 'scene-3-3-1',
+      order: 1,
+      title: 'Shannon’s two requirements',
+      narration:
+        'Shannon (1949) defined what a strong cipher needs: confusion — making the key-ciphertext relationship complex — and diffusion — spreading plaintext influence across the whole ciphertext. One hides the key in nonlinear algebra; the other guarantees a single flipped input bit rewrites half the output bits. Neither alone suffices.',
+      goal: 'Commit the definitions and why confusion without diffusion (or vice versa) leaves a structural attack open.',
+      goldNodeIds: ['s1', 'x1', 'x2'],
+      elicitation: 'code-cell',
+      hints: [
+        'Substitution without permutation: bytes stay in place — attack one position at a time.',
+        'Avalanche criterion: one input bit flip should flip each output bit with probability 1/2.',
+      ],
+    },
+    {
+      id: 'scene-3-3-2',
+      order: 2,
+      title: 'SubBytes + ShiftRows + MixColumns as a team',
+      narration:
+        'SubBytes (S-box inversion in GF(2⁸) plus affine mask) is the only nonlinear step — the confusion source. ShiftRows spreads columns apart; MixColumns mixes every byte of a column into all four. After two rounds every output byte depends on every input byte — full diffusion in minimal time, which is why the round count can stay small.',
+      goal: 'Commit the division of labor — which operation supplies confusion, which diffusion, and the two-round full-dependence argument.',
+      goldNodeIds: ['s2', 'x3', 'x4'],
+      elicitation: 'code-cell',
+      hints: [
+        'MixColumns: one input byte affects its whole column; ShiftRows then scatters that column across columns.',
+        'Linearity anywhere in the cipher would make the whole system solvable — hence the S-box monopoly on nonlinearity.',
+      ],
+    },
+    {
+      id: 'scene-3-3-3',
+      order: 3,
+      title: 'Rounds compound into a PRP',
+      narration:
+        'One round is algebraically simple — but each iteration re-substitutes and re-mixes, so the algebraic degree of output bits as functions of input bits explodes exponentially. Ten rounds (AES-128) push every output bit to depend on the key in ways no tractable equation system can express: the cipher becomes indistinguishable from a random permutation in practice.',
+      goal: 'Commit why iteration is not redundancy but the security mechanism itself, and what margins the round counts encode.',
+      goldNodeIds: ['s3', 'x5', 'x6'],
+      elicitation: 'code-cell',
+      hints: [
+        'Degree growth: each round multiplies algebraic degree — linearization attacks die in a few rounds.',
+        'Best attacks on reduced-round AES degrade fast — the 10/12/14 counts carry safety margin.',
+      ],
+    },
+  ],
+  goldTree: {
+    labSlug: 'block-ciphers-aes-math',
+    rootId: 'g1',
+    version: 1,
+    prunedNodeIds: [],
+    activePath: ['g1', 's1', 's2', 's3', 'x1', 'x2', 'x3', 'x4', 'x5', 'x6'],
+    nodes: [
+      { id: 'g1', label: 'Explain why the AES design is strong',
+        content: 'Shannon’s criteria, the round division of labor, iteration as the security engine.',
+        kind: 'goal', status: 'confirmed', parentId: null },
+      { id: 's1', label: 'Confusion + diffusion are the target',
+        content: 'Shannon’s pair defines what every block cipher must achieve.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 's2', label: 'The round operations deliver them',
+        content: 'S-box confuses; ShiftRows+MixColumns diffuse fully within two rounds.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 's3', label: 'Iteration compounds strength',
+        content: 'Algebraic degree grows per round until no tractable model of the cipher exists.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 'x1', label: 'Confusion hides the key',
+        content: 'Nonlinear key-ciphertext relationships defeat algebraic modeling.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x2', label: 'Diffusion spreads influence',
+        content: 'Avalanche: every input bit touches every output bit — no position-wise attacks.',
+        kind: 'evidence', status: 'confirmed' },
+      { id: 'x3', label: 'S-box as sole nonlinearity',
+        content: 'Inversion in GF(2⁸) plus affine mask — remove it and AES collapses to linear algebra.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x4', label: 'Two-round full dependence',
+        content: 'Column mixing then row shifting propagates every byte everywhere in two rounds.',
+        kind: 'evidence', status: 'confirmed' },
+      { id: 'x5', label: 'Exponential degree growth',
+        content: 'Each round multiplies the algebraic degree — equations become unwritable fast.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x6', label: 'Round-count margins',
+        content: 'Reduced-round attacks stall well below 10/12/14 — the counts encode the margin.',
+        kind: 'evidence', status: 'confirmed' },
+    ],
+    edges: [
+      { from: 'g1', to: 's1', relation: 'elaborates' },
+      { from: 's1', to: 's2', relation: 'depends-on' },
+      { from: 's2', to: 's3', relation: 'depends-on' },
+      { from: 's1', to: 'x1', relation: 'elaborates' },
+      { from: 's1', to: 'x2', relation: 'elaborates' },
+      { from: 's2', to: 'x3', relation: 'elaborates' },
+      { from: 's2', to: 'x4', relation: 'elaborates' },
+      { from: 's3', to: 'x5', relation: 'elaborates' },
+      { from: 's3', to: 'x6', relation: 'elaborates' },
+    ],
+  },
+};

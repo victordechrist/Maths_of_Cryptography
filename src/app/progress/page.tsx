@@ -2,11 +2,14 @@ import type { Metadata } from 'next';
 import { labs } from '@/data/labs';
 import { ProgressRow } from '@/components/progress/ProgressRow';
 import { ActivityExportButtons } from '@/components/progress/ActivityExportButtons';
+import { VerifiedSummary } from '@/components/progress/VerifiedSummary';
 
 export const metadata: Metadata = {
   title: 'My progress',
   description: 'Exercise completion and reasoning-tree alignment across all labs.',
 };
+
+export const dynamic = 'force-dynamic';
 
 export default function ProgressPage() {
   const visible = labs;
@@ -18,6 +21,7 @@ export default function ProgressPage() {
         alignment per lab. A lab counts as complete when all exercise steps are done
         and its tree reaches 80% alignment.
       </p>
+      <VerifiedSummary />
       <div className="mt-4">
         <ActivityExportButtons />
       </div>

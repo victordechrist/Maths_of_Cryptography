@@ -1,0 +1,103 @@
+import type { LabTask } from '../types';
+
+// Lesson 5.1 — why the chord-and-tangent geometry makes ECC possible.
+export const l5_1Task: LabTask = {
+  labSlug: 'elliptic-curves-real-finite-fields',
+  title: 'Elliptic Curves — Geometry into Group, Group into Cryptography',
+  brief:
+    'Argue the construction chain: the chord-and-tangent rule turns curve points into an abelian group, the group law survives transport to finite fields, and scalar multiplication becomes a one-way function whose hardness per bit far exceeds finite-field discrete log — the entire reason ECC exists.',
+  scenes: [
+    {
+      id: 'scene-5-1-1',
+      order: 1,
+      title: 'Geometry defines the group law',
+      narration:
+        'A line through two curve points meets the curve in exactly one more point — Bézout guarantees it since a cubic meets a line in three points counting multiplicity. Reflecting that third point across the x-axis defines P + Q. Doubling uses the tangent. The point at infinity completes the structure as identity, and associativity — the non-obvious part — is what makes this a group rather than a curiosity.',
+      goal: 'Commit why lines determine third intersections uniquely, and the role of reflection and the point at infinity.',
+      goldNodeIds: ['s1', 'x1', 'x2'],
+      elicitation: 'code-cell',
+      hints: [
+        'Substituting the line into the cubic gives a degree-3 equation — two known roots force the third.',
+        'Reflection makes the operation commutative with inverses: −P is the vertical mirror of P.',
+      ],
+    },
+    {
+      id: 'scene-5-1-2',
+      order: 2,
+      title: 'The group survives finite fields',
+      narration:
+        'The addition formulas are pure rational algebra — they transport verbatim to 𝔽_p once division becomes modular inversion. Geometry vanishes but the algebra persists: closure, inverses, associativity all hold in the finite setting. What changes is that points become a finite set with exploitable structure — subgroups, orders, and Hasse’s bound pinning the count near p + 1.',
+      goal: 'Commit why rational formulas need only inversion to work mod p, and what Hasse says about group size.',
+      goldNodeIds: ['s2', 'x3', 'x4'],
+      elicitation: 'code-cell',
+      hints: [
+        'Slope (y₂ − y₁)/(x₂ − x₁) is a division — over 𝔽_p, multiply by the inverse instead.',
+        'Hasse: |#E(𝔽_p) − (p + 1)| ≤ 2√p — the group size is essentially p, tightly bounded.',
+      ],
+    },
+    {
+      id: 'scene-5-1-3',
+      order: 3,
+      title: 'Scalar multiplication as one-way function',
+      narration:
+        'Computing k·P by double-and-add costs log k additions — trivial. Recovering k from P and k·P is the ECDLP, and no subexponential algorithm is known for well-chosen curves: the best generic attack is √n Pollard-rho. A 256-bit curve therefore offers ~128-bit security, matching AES-128 — while RSA needs 3072 bits for the same level. That efficiency ratio is ECC’s entire value proposition.',
+      goal: 'Commit the security-per-bit argument and why generic-only attacks are what enable small keys.',
+      goldNodeIds: ['s3', 'x5', 'x6'],
+      elicitation: 'code-cell',
+      hints: [
+        'Generic group attacks cost √(order) — halve the exponent: 256-bit order ⇒ 128-bit security.',
+        'Finite-field DLOG has index calculus — subexponential; ECC’s lack of it is the key-size dividend.',
+      ],
+    },
+  ],
+  goldTree: {
+    labSlug: 'elliptic-curves-real-finite-fields',
+    rootId: 'g1',
+    version: 1,
+    prunedNodeIds: [],
+    activePath: ['g1', 's1', 's2', 's3', 'x1', 'x2', 'x3', 'x4', 'x5', 'x6'],
+    nodes: [
+      { id: 'g1', label: 'Trace ECC from geometry to key sizes',
+        content: 'Group law construction, finite-field transport, the efficiency argument.',
+        kind: 'goal', status: 'confirmed', parentId: null },
+      { id: 's1', label: 'Chord-and-tangent builds a group',
+        content: 'Bézout forces unique third intersections; reflection and infinity complete the structure.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 's2', label: 'Finite fields inherit the law',
+        content: 'Rational formulas transport via modular inversion — the group goes finite.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 's3', label: 'ECDLP buys small keys',
+        content: 'Generic-only attacks make 256-bit curves match 3072-bit RSA.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 'x1', label: 'Bézout intersection count',
+        content: 'Cubic ∩ line = 3 points with multiplicity — the third is algebraically forced.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x2', label: 'Infinity as identity',
+        content: 'P + (−P) = 𝒪 vertically — the group closes only with the point at infinity.',
+        kind: 'evidence', status: 'confirmed' },
+      { id: 'x3', label: 'Division becomes inversion',
+        content: 'Slopes exist mod p because nonzero elements invert — the formulas never change shape.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x4', label: 'Hasse bound',
+        content: 'Group size within 2√p of p + 1 — cryptographic groups are predictably large.',
+        kind: 'evidence', status: 'confirmed' },
+      { id: 'x5', label: '√n generic ceiling',
+        content: 'Pollard-rho is the best generic attack — security is half the bit length.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x6', label: 'Key-size efficiency ratio',
+        content: '256-bit ECC ≈ 3072-bit RSA — bandwidth and computation shrink an order of magnitude.',
+        kind: 'evidence', status: 'confirmed' },
+    ],
+    edges: [
+      { from: 'g1', to: 's1', relation: 'elaborates' },
+      { from: 's1', to: 's2', relation: 'depends-on' },
+      { from: 's2', to: 's3', relation: 'depends-on' },
+      { from: 's1', to: 'x1', relation: 'elaborates' },
+      { from: 's1', to: 'x2', relation: 'elaborates' },
+      { from: 's2', to: 'x3', relation: 'elaborates' },
+      { from: 's2', to: 'x4', relation: 'elaborates' },
+      { from: 's3', to: 'x5', relation: 'elaborates' },
+      { from: 's3', to: 'x6', relation: 'elaborates' },
+    ],
+  },
+};

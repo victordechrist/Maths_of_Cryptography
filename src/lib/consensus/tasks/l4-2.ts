@@ -1,0 +1,103 @@
+import type { LabTask } from '../types';
+
+// Lesson 4.2 — Diffie-Hellman: the shared-secret algebra and what it does not protect.
+export const l4_2Task: LabTask = {
+  labSlug: 'diffie-hellman-discrete-log',
+  title: 'Diffie-Hellman — Agreement Without Authentication',
+  brief:
+    'Argue the core miracle and the core limitation of Diffie-Hellman: exponent commutativity creates a shared secret in public, the discrete logarithm problem protects it, but nothing authenticates anyone — the man-in-the-middle attack that demand for key confirmation and certificates answers.',
+  scenes: [
+    {
+      id: 'scene-4-2-1',
+      order: 1,
+      title: 'One secret, two computations',
+      narration:
+        'Alice publishes gᵃ, Bob publishes gᵇ. Alice computes (gᵇ)ᵃ = gᵃᵇ, Bob computes (gᵃ)ᵇ = gᵃᵇ — exponent multiplication commutes, so both arrive at the same value. The eavesdropper sees gᵃ and gᵇ but combining them needs exactly the discrete logarithm they cannot compute.',
+      goal: 'Commit the commutativity argument and precisely which values the adversary holds versus lacks.',
+      goldNodeIds: ['s1', 'x1', 'x2'],
+      elicitation: 'code-cell',
+      hints: [
+        'Exponents multiply: (gᵇ)ᵃ = gᵇᵃ = gᵃᵇ — the order never mattered.',
+        'The adversary’s problem: gᵃᵇ from (gᵃ, gᵇ) — the computational Diffie-Hellman problem, no easier than DLOG.',
+      ],
+    },
+    {
+      id: 'scene-4-2-2',
+      order: 2,
+      title: 'Group choice is security',
+      narration:
+        'The discrete logarithm problem is only as hard as the group allows. Small groups fall to brute force; groups whose order has small prime factors fall to Pohlig-Hellman; smooth-order groups collapse entirely. Real deployments use large safe primes or prime-order subgroups — parameters are a security decision, not an implementation detail.',
+      goal: 'Commit why the group order’s factorization dictates attack cost, and what safe primes enforce.',
+      goldNodeIds: ['s2', 'x3', 'x4'],
+      elicitation: 'code-cell',
+      hints: [
+        'Pohlig-Hellman: DLOG cost tracks the LARGEST prime factor of the group order.',
+        'Safe prime p = 2q + 1 guarantees a subgroup of large prime order q exists.',
+      ],
+    },
+    {
+      id: 'scene-4-2-3',
+      order: 3,
+      title: 'The missing ingredient: authentication',
+      narration:
+        'Nothing in the exchange proves WHO computed gᵃ. Mallory intercepts both directions, completes one exchange with Alice and another with Bob, and relays everything — reading and rewriting at will. Diffie-Hellman establishes a secret but not with a known party; certificates, signatures, or authenticated channels must supply identity.',
+      goal: 'Commit the man-in-the-middle mechanics and why secrecy of a value is not knowledge of its owner.',
+      goldNodeIds: ['s3', 'x5', 'x6'],
+      elicitation: 'code-cell',
+      hints: [
+        'Alice shares a key with Mallory thinking it is Bob; Bob the same — two secrets, zero detection.',
+        'Signed DH (e.g. TLS): the public keys are signed by identity keys — MITM cannot forge signatures.',
+      ],
+    },
+  ],
+  goldTree: {
+    labSlug: 'diffie-hellman-discrete-log',
+    rootId: 'g1',
+    version: 1,
+    prunedNodeIds: [],
+    activePath: ['g1', 's1', 's2', 's3', 'x1', 'x2', 'x3', 'x4', 'x5', 'x6'],
+    nodes: [
+      { id: 'g1', label: 'Map what DH guarantees and what it cannot',
+        content: 'Shared-secret algebra, group-dependent hardness, the authentication gap.',
+        kind: 'goal', status: 'confirmed', parentId: null },
+      { id: 's1', label: 'Commutativity builds the shared secret',
+        content: 'Both sides compute gᵃᵇ independently — no secret ever travels.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 's2', label: 'Hardness is group-dependent',
+        content: 'DLOG cost follows the order’s largest prime factor — parameters are security.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 's3', label: 'Authentication is absent by design',
+        content: 'The protocol names no one — MITM is the standing threat.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 'x1', label: 'Exponent commutativity',
+        content: '(gᵇ)ᵃ = (gᵃ)ᵇ — one value from two independent computations.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x2', label: 'CDH/DLOG barrier for observers',
+        content: 'Combining public values requires exactly the hard problem — no shortcut known.',
+        kind: 'evidence', status: 'confirmed' },
+      { id: 'x3', label: 'Pohlig-Hellman reduction',
+        content: 'Smooth orders decompose the problem into small pieces — factorization of p − 1 is the audit.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x4', label: 'Safe-prime defense',
+        content: 'p = 2q + 1 forces large prime-order structure — small-subgroup attacks starve.',
+        kind: 'evidence', status: 'confirmed' },
+      { id: 'x5', label: 'MITM relay mechanics',
+        content: 'Two independent exchanges, one invisible relay — both victims fully compromised.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x6', label: 'Signed/certificate-based repair',
+        content: 'Identity keys sign the ephemeral public keys — forgery requires breaking the signature.',
+        kind: 'evidence', status: 'confirmed' },
+    ],
+    edges: [
+      { from: 'g1', to: 's1', relation: 'elaborates' },
+      { from: 's1', to: 's3', relation: 'elaborates' },
+      { from: 's1', to: 's2', relation: 'depends-on' },
+      { from: 's1', to: 'x1', relation: 'elaborates' },
+      { from: 's1', to: 'x2', relation: 'elaborates' },
+      { from: 's2', to: 'x3', relation: 'elaborates' },
+      { from: 's2', to: 'x4', relation: 'elaborates' },
+      { from: 's3', to: 'x5', relation: 'elaborates' },
+      { from: 's3', to: 'x6', relation: 'elaborates' },
+    ],
+  },
+};

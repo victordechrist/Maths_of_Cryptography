@@ -10,10 +10,27 @@ interface QuizComponentProps {
   quiz: Quiz
 }
 
+interface QuestionResult {
+  correct: boolean
+  correctOptionId?: string | null
+  correctAnswer?: string | number
+  explanation: string
+  optionExplanations?: Record<string, string>
+}
+
+/**
+ * Quiz player with server-authoritative scoring. The browser never sees the
+ * answer key: submissions go to /api/quiz/score and correctness/explanations
+ * come back only after the student commits answers.
+ */
 export function QuizComponent({ quiz }: QuizComponentProps) {
   const { recordQuizScore } = useCourseProgress()
   const [userAnswers, setUserAnswers] = useState<Record<string, string>>({})
   const [submitted, setSubmitted] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
+  const [results, setResults] = useState<Record<string, QuestionResult>>({})
+  const [score, setScore] = useState<{ correctCount: number; totalQuestions: number; scorePct: number } | null>(null)
   const [showHints, setShowHints] = useState<Record<string, boolean>>({})
 
   const handleSelectOption = (questionId: string, optionId: string) => {
@@ -30,37 +47,45 @@ export function QuizComponent({ quiz }: QuizComponentProps) {
     setShowHints((prev) => ({ ...prev, [questionId]: !prev[questionId] }))
   }
 
-  const isQuestionCorrect = (q: Question): boolean => {
-    const ans = userAnswers[q.id]?.trim()
-    if (!ans) return false
-
-    if (q.type === "multiple-choice") {
-      const selected = q.options?.find((o) => o.id === ans)
-      return !!selected?.isCorrect
-    } else {
-      return String(ans) === String(q.correctAnswer)
+  const handleSubmit = async () => {
+    setSubmitting(true)
+    setSubmitError(null)
+    try {
+      const res = await fetch("/api/quiz/score", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lessonSlug: quiz.lessonSlug, answers: userAnswers }),
+      })
+      if (!res.ok) {
+        setSubmitError(
+          res.status === 429
+            ? "Too many submissions — wait a while before trying again."
+            : "Scoring failed — check your connection and try again.",
+        )
+        return
+      }
+      const data = await res.json()
+      setResults(data.results)
+      setScore({ correctCount: data.correctCount, totalQuestions: data.totalQuestions, scorePct: data.scorePct })
+      setSubmitted(true)
+      recordQuizScore(quiz.lessonSlug, data.scorePct)
+    } catch {
+      setSubmitError("Network error — scoring is unavailable right now.")
+    } finally {
+      setSubmitting(false)
     }
-  }
-
-  const handleSubmit = () => {
-    let correctCount = 0
-    quiz.questions.forEach((q) => {
-      if (isQuestionCorrect(q)) correctCount++
-    })
-    const pct = Math.round((correctCount / quiz.questions.length) * 100)
-    setSubmitted(true)
-    recordQuizScore(quiz.lessonSlug, pct)
   }
 
   const handleReset = () => {
     setUserAnswers({})
     setSubmitted(false)
+    setResults({})
+    setScore(null)
+    setSubmitError(null)
     setShowHints({})
   }
 
-  const scoreCount = quiz.questions.filter(isQuestionCorrect).length
-  const totalCount = quiz.questions.length
-  const scorePct = Math.round((scoreCount / totalCount) * 100)
+  const resultFor = (q: Question): QuestionResult | undefined => results[q.id]
 
   return (
     <div className="my-8 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 shadow-sm">
@@ -72,7 +97,7 @@ export function QuizComponent({ quiz }: QuizComponentProps) {
 
       <div className="space-y-6">
         {quiz.questions.map((q, qIdx) => {
-          const isCorrect = isQuestionCorrect(q)
+          const result = resultFor(q)
           const userAnswer = userAnswers[q.id] || ""
 
           return (
@@ -109,14 +134,16 @@ export function QuizComponent({ quiz }: QuizComponentProps) {
                 <div className="grid gap-2 pt-1">
                   {q.options.map((opt) => {
                     const isSelected = userAnswer === opt.id
+                    const isCorrectOption = submitted && result?.correctOptionId === opt.id
+                    const isWrongSelection = submitted && isSelected && result?.correctOptionId !== opt.id
                     let optStyle =
                       "border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800/60"
 
                     if (submitted) {
-                      if (opt.isCorrect) {
+                      if (isCorrectOption) {
                         optStyle =
                           "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 font-medium"
-                      } else if (isSelected && !opt.isCorrect) {
+                      } else if (isWrongSelection) {
                         optStyle =
                           "border-red-500 bg-red-50 dark:bg-red-950/40 text-red-900 dark:text-red-200"
                       }
@@ -139,10 +166,10 @@ export function QuizComponent({ quiz }: QuizComponentProps) {
                         <div className="flex-1">
                           <FormattedText text={opt.label} as="span" />
                         </div>
-                        {submitted && opt.isCorrect && (
+                        {submitted && isCorrectOption && (
                           <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                         )}
-                        {submitted && isSelected && !opt.isCorrect && (
+                        {submitted && isWrongSelection && (
                           <XCircle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
                         )}
                       </button>
@@ -161,17 +188,18 @@ export function QuizComponent({ quiz }: QuizComponentProps) {
                       value={userAnswer}
                       onChange={(e) => handleTextChange(q.id, e.target.value)}
                       placeholder="Enter integer answer..."
+                      aria-label={`Answer for question ${qIdx + 1}`}
                       className="px-3 py-1.5 text-sm rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 font-mono w-48 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-80"
                     />
-                    {submitted && (
+                    {submitted && result && (
                       <span className="flex items-center gap-1 text-sm font-medium">
-                        {isCorrect ? (
+                        {result.correct ? (
                           <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                             <CheckCircle2 className="w-4 h-4" /> Correct
                           </span>
                         ) : (
                           <span className="text-red-600 dark:text-red-400 flex items-center gap-1">
-                            <XCircle className="w-4 h-4" /> Expected: {q.correctAnswer}
+                            <XCircle className="w-4 h-4" /> Expected: {String(result.correctAnswer ?? "")}
                           </span>
                         )}
                       </span>
@@ -180,13 +208,13 @@ export function QuizComponent({ quiz }: QuizComponentProps) {
                 </div>
               )}
 
-              {/* Explanation after submission */}
-              {submitted && (
+              {/* Explanation after submission — revealed by the server only then */}
+              {submitted && result && (
                 <div className="mt-2 text-xs bg-zinc-100 dark:bg-zinc-800/80 p-3 rounded text-zinc-700 dark:text-zinc-300 leading-relaxed border-l-2 border-blue-500">
                   <strong className="block text-zinc-900 dark:text-zinc-100 mb-0.5">
                     Explanation:
                   </strong>
-                  <FormattedText text={q.explanation} as="span" />
+                  <FormattedText text={result.explanation} as="span" />
                 </div>
               )}
             </div>
@@ -196,18 +224,26 @@ export function QuizComponent({ quiz }: QuizComponentProps) {
 
       <div className="mt-6 pt-4 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
         {!submitted ? (
-          <button
-            type="button"
-            onClick={handleSubmit}
-            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm rounded-lg transition-colors shadow-sm"
-          >
-            Submit Quiz
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => void handleSubmit()}
+              disabled={submitting}
+              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-medium text-sm rounded-lg transition-colors shadow-sm"
+            >
+              {submitting ? "Scoring…" : "Submit Quiz"}
+            </button>
+            {submitError && <span role="alert" className="text-sm text-red-600 dark:text-red-400">{submitError}</span>}
+          </div>
         ) : (
           <div className="flex items-center justify-between w-full">
             <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-              <span>Score: {scoreCount} / {totalCount} ({scorePct}%)</span>
-              {scorePct === 100 && (
+              {score && (
+                <span>
+                  Score: {score.correctCount} / {score.totalQuestions} ({score.scorePct}%)
+                </span>
+              )}
+              {score?.scorePct === 100 && (
                 <span className="text-xs bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 px-2 py-0.5 rounded font-semibold">
                   Perfect Score!
                 </span>

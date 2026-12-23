@@ -16,7 +16,6 @@ export const l1_2Exercise: LabExercise = {
         'Build modular_pow — O(log e) modular exponentiation from binary decomposition of the exponent. This is the loop that makes g^e mod m computable on thousand-bit integers.',
       expectedInput: 'base, exponent, modulus',
       expectedOutput: '(base ** exponent) % modulus in O(log exponent) multiplications',
-      solution: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'],
       blocks: [
         { id: 'b1', code: 'def modular_pow(base, exponent, modulus):', caption: 'signature' },
         {
@@ -45,7 +44,6 @@ export const l1_2Exercise: LabExercise = {
           id: 'b8',
           code: '        result = (result * result) % modulus',
           caption: 'squaring the RESULT — doubles the exponent coverage wrongly',
-          isDistractor: true,
         },
       ],
     },
@@ -57,7 +55,6 @@ export const l1_2Exercise: LabExercise = {
         'Build add_mod — the whole point of ℤ_m is that you may reduce ANY representative. Reduce both operands first so intermediates stay small.',
       expectedInput: 'two residues a, b and modulus m',
       expectedOutput: '(a + b) % m with both operands reduced first',
-      solution: ['b1', 'b2', 'b3'],
       blocks: [
         { id: 'b1', code: 'def add_mod(a, b, m):', caption: 'signature' },
         {
@@ -74,7 +71,6 @@ export const l1_2Exercise: LabExercise = {
           id: 'b4',
           code: '    return a + b % m',
           caption: 'precedence trap — only b gets reduced, a stays huge',
-          isDistractor: true,
         },
       ],
     },
@@ -86,7 +82,6 @@ export const l1_2Exercise: LabExercise = {
         'Assemble the linear-congruence solver — a linear congruence divides by a ONLY via its modular inverse, and only when the gcd allows it.',
       expectedInput: 'coefficient a, right side b, modulus m',
       expectedOutput: 'all solutions x, or a signal that none exist',
-      solution: ['b1', 'b2', 'b3', 'b4', 'b5'],
       blocks: [
         { id: 'b1', code: 'def solve_linear(a, b, m):', caption: 'signature' },
         {
@@ -113,7 +108,6 @@ export const l1_2Exercise: LabExercise = {
           id: 'b6',
           code: '    x = (b // a) % m',
           caption: 'integer division — congruences invert, not divide',
-          isDistractor: true,
         },
       ],
     },

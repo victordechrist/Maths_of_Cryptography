@@ -1,0 +1,103 @@
+import type { LabTask } from '../types';
+
+// Lesson 3.1 — why classical ciphers fall, and what their failure teaches.
+export const l3_1Task: LabTask = {
+  labSlug: 'classical-ciphers-cryptanalysis',
+  title: 'Why Classical Ciphers Fall',
+  brief:
+    'Argue the structural reasons every classical cipher collapsed: key spaces too small to survive enumeration, language statistics that leak through substitution, and the reuse of key material that turns polyalphabetic ciphers back into many small Caesars.',
+  scenes: [
+    {
+      id: 'scene-3-1-1',
+      order: 1,
+      title: 'Keyspace exhaustion',
+      narration:
+        'Caesar has 25 keys — a human can try them all in minutes, a machine in microseconds. Kerckhoffs’ principle says the system is public and only the key is secret; security therefore lives entirely in keyspace size and key quality. Any cipher whose keys fit in a loop is broken by definition.',
+      goal: 'Commit Kerckhoffs’ principle and the arithmetic of brute force: keyspace size as the first line of defense.',
+      goldNodeIds: ['s1', 'x1', 'x2'],
+      elicitation: 'code-cell',
+      hints: [
+        '25 trials at even 1 ms each = 25 ms to guaranteed plaintext.',
+        'Modern minimum: 2^128 keys — the gap is not quantitative but astronomical.',
+      ],
+    },
+    {
+      id: 'scene-3-1-2',
+      order: 2,
+      title: 'Language statistics leak',
+      narration:
+        'English text is not random: e appears ~12.7% of the time, z almost never. Monoalphabetic substitution preserves these frequencies exactly — the ciphertext is a permuted histogram of the plaintext. Frequency analysis inverts the permutation letter by letter; no key searching is needed at all.',
+      goal: 'Commit why substitution cannot hide statistics, and how frequency matching bypasses the key entirely.',
+      goldNodeIds: ['s2', 'x3', 'x4'],
+      elicitation: 'code-cell',
+      hints: [
+        'The most common ciphertext letter is probably e — the distribution is a fingerprint.',
+        'Bigrams, common words (the, and): structure at every level leaks simultaneously.',
+      ],
+    },
+    {
+      id: 'scene-3-1-3',
+      order: 3,
+      title: 'Polyalphabetic collapse',
+      narration:
+        'Vigenère resists naive frequency analysis by rotating alphabets — but the key repeats. Once the period is found (Kasiski examination or index of coincidence), the ciphertext splits into period-many independent Caesar streams, each vulnerable to ordinary frequency analysis. Periodic reuse is what undoes the polyalphabetic advantage.',
+      goal: 'Commit the two-step attack — find the period, then crack each stream — and why key repetition is the fatal structure.',
+      goldNodeIds: ['s3', 'x5', 'x6'],
+      elicitation: 'code-cell',
+      hints: [
+        'Repeated plaintext encrypted under the same key letter gives repeated ciphertext — Kasiski measures the spacing.',
+        'Position i, i+period, i+2·period… all use the SAME alphabet: a Caesar cipher in disguise.',
+      ],
+    },
+  ],
+  goldTree: {
+    labSlug: 'classical-ciphers-cryptanalysis',
+    rootId: 'g1',
+    version: 1,
+    prunedNodeIds: [],
+    activePath: ['g1', 's1', 's2', 's3', 'x1', 'x2', 'x3', 'x4', 'x5', 'x6'],
+    nodes: [
+      { id: 'g1', label: 'Explain the collapse of classical ciphers',
+        content: 'Keyspace exhaustion, statistical leakage, periodic reuse — the three structural failures.',
+        kind: 'goal', status: 'confirmed', parentId: null },
+      { id: 's1', label: 'Small keyspaces die',
+        content: 'Brute force scales with key count; Caesar’s 25 keys are no defense at all.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 's2', label: 'Statistics survive substitution',
+        content: 'Letter frequencies pass through monoalphabetic ciphers untouched.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 's3', label: 'Periodicity undoes polyalphabetic ciphers',
+        content: 'A repeating key reduces Vigenère to parallel Caesars.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 'x1', label: 'Kerckhoffs’ principle',
+        content: 'The algorithm is public — security must live in the key alone.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x2', label: 'Brute-force arithmetic',
+        content: 'Guaranteed break in time proportional to keyspace — trivial at 25, impossible at 2^128.',
+        kind: 'evidence', status: 'confirmed' },
+      { id: 'x3', label: 'Histogram permutation',
+        content: 'Substitution relabels but never reshapes the frequency distribution.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x4', label: 'Frequency inversion needs no search',
+        content: 'Rank ciphertext letters, align with English frequencies — the key reconstructs directly.',
+        kind: 'evidence', status: 'confirmed' },
+      { id: 'x5', label: 'Period finding',
+        content: 'Kasiski spacings and the index of coincidence expose the key length statistically.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x6', label: 'Stream decomposition',
+        content: 'Positions congruent mod the period form independent Caesar streams — crack each.',
+        kind: 'evidence', status: 'confirmed' },
+    ],
+    edges: [
+      { from: 'g1', to: 's1', relation: 'elaborates' },
+      { from: 'g1', to: 's2', relation: 'elaborates' },
+      { from: 's2', to: 's3', relation: 'depends-on' },
+      { from: 's1', to: 'x1', relation: 'elaborates' },
+      { from: 's1', to: 'x2', relation: 'elaborates' },
+      { from: 's2', to: 'x3', relation: 'elaborates' },
+      { from: 's2', to: 'x4', relation: 'elaborates' },
+      { from: 's3', to: 'x5', relation: 'elaborates' },
+      { from: 's3', to: 'x6', relation: 'elaborates' },
+    ],
+  },
+};
