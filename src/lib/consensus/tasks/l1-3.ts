@@ -1,0 +1,103 @@
+import type { LabTask } from '../types';
+
+// Lesson 1.3 — why primality testing scales from trial division to Miller-Rabin.
+export const l1_3Task: LabTask = {
+  labSlug: 'primes-and-primality-testing',
+  title: 'From √n to Miller-Rabin — Scaling Primality',
+  brief:
+    'Argue the ladder of primality testing: why trial division needs only reach √n, what invariant makes the sieve correct, and why Miller-Rabin’s probabilistic guarantee is good enough to key a cryptosystem.',
+  scenes: [
+    {
+      id: 'scene-1-3-1',
+      order: 1,
+      title: 'The √n bound',
+      narration:
+        'If n is composite, it has a factor d with 1 < d ≤ √n: write n = d·e with d ≤ e, then d² ≤ d·e = n. Trial division past √n can never find anything new — every larger factor would have been paired with a smaller one already tested.',
+      goal: 'Commit the pairing argument that bounds trial division at √n, and what that costs for crypto-sized numbers.',
+      goldNodeIds: ['s1', 'x1', 'x2'],
+      elicitation: 'code-cell',
+      hints: [
+        'Suppose both factors exceed √n — their product exceeds n, contradiction.',
+        '2048-bit n still leaves ~2^1024 trials: the bound helps the logic, not the feasibility.',
+      ],
+    },
+    {
+      id: 'scene-1-3-2',
+      order: 2,
+      title: 'Sieve invariant',
+      narration:
+        'The sieve of Eratosthenes marks multiples of each prime starting from its square — smaller multiples were already marked by smaller primes. The loop invariant: after processing p, every composite with least prime factor ≤ p is marked. What survives unmarked is exactly the primes.',
+      goal: 'Commit why marking can start at p², and the invariant that ties marks to least prime factors.',
+      goldNodeIds: ['s2', 'x3', 'x4'],
+      elicitation: 'code-cell',
+      hints: [
+        'Any composite multiple of p below p² factors as p·k with k < p — k’s own prime factors already triggered the mark.',
+        'Unmarked numbers have NO prime factor ≤ their square root — combine with scene 1’s argument.',
+      ],
+    },
+    {
+      id: 'scene-1-3-3',
+      order: 3,
+      title: 'Miller-Rabin’s wager',
+      narration:
+        'Miller-Rabin tests whether n behaves like a prime under modular exponentiation: the strong test checks a^(n−1) through its square-root chain for a nontrivial root of 1. For composite n, at least 3/4 of random bases are witnesses. k rounds of independent bases drive the error below (1/4)^k — cheap, repeatable, and invertible in confidence.',
+      goal: 'Commit why a composite can pass a round (liar bases), why witnesses dominate, and how repetition controls the error probability.',
+      goldNodeIds: ['s3', 'x5', 'x6'],
+      elicitation: 'code-cell',
+      hints: [
+        'Prime n: x² ≡ 1 has only ±1 as roots. Composite n gains extra square roots of 1 — the test catches them.',
+        'Each round is independent: 40 rounds means error ≤ 2^−80, far below hardware failure rates.',
+      ],
+    },
+  ],
+  goldTree: {
+    labSlug: 'primes-and-primality-testing',
+    rootId: 'g1',
+    version: 1,
+    prunedNodeIds: [],
+    activePath: ['g1', 's1', 's2', 's3', 'x1', 'x2', 'x3', 'x4', 'x5', 'x6'],
+    nodes: [
+      { id: 'g1', label: 'Justify scalable primality testing',
+        content: 'Bound trial division, prove the sieve invariant, quantify Miller-Rabin confidence.',
+        kind: 'goal', status: 'confirmed', parentId: null },
+      { id: 's1', label: 'Trial division to √n',
+        content: 'Composites reveal a factor at or below the square root — the scan can stop there.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 's2', label: 'Sieve correctness',
+        content: 'Marking multiples from p² leaves exactly the primes unmarked.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 's3', label: 'Probabilistic certainty',
+        content: 'Witness abundance makes repeated Miller-Rabin error negligible.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 'x1', label: 'Factor pairing',
+        content: 'n = d·e with d ≤ e forces d² ≤ n — one partner of every factor pair sits ≤ √n.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x2', label: 'Crypto-scale infeasibility',
+        content: 'Even with the bound, ~2^1024 trials for 2048-bit n — deterministic scanning dies at scale.',
+        kind: 'evidence', status: 'confirmed' },
+      { id: 'x3', label: 'Start at p²',
+        content: 'Smaller multiples p·k (k < p) were marked when processing the prime factors of k.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x4', label: 'Invariant → primes survive',
+        content: 'Composites all carry a least prime factor that triggers their mark; primes never do.',
+        kind: 'evidence', status: 'confirmed' },
+      { id: 'x5', label: 'Witnesses ≥ 3/4',
+        content: 'For odd composite n, at least three quarters of bases in (1, n−1) expose compositeness.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x6', label: '(1/4)^k error decay',
+        content: 'Independent rounds multiply failure odds — 40 rounds pushes error below 2^−80.',
+        kind: 'evidence', status: 'confirmed' },
+    ],
+    edges: [
+      { from: 'g1', to: 's1', relation: 'elaborates' },
+      { from: 'g1', to: 's3', relation: 'elaborates' },
+      { from: 's1', to: 's2', relation: 'depends-on' },
+      { from: 's1', to: 'x1', relation: 'elaborates' },
+      { from: 's1', to: 'x2', relation: 'elaborates' },
+      { from: 's2', to: 'x3', relation: 'elaborates' },
+      { from: 's2', to: 'x4', relation: 'elaborates' },
+      { from: 's3', to: 'x5', relation: 'elaborates' },
+      { from: 's3', to: 'x6', relation: 'elaborates' },
+    ],
+  },
+};

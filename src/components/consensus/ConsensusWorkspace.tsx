@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { LabTask, NodeKind, OutcomeAssessment } from '@/lib/consensus/types';
 import { emitActivity } from '@/lib/activity';
 import { requestProcessRating } from '@/lib/consensus/processRating';
+import { loadProcessEvalStatus } from '@/lib/consensus/processEval';
 import { assessOutcome } from '@/lib/consensus/outcomeAssessment';
 import { isProcessEvalEnabled } from '@/lib/consensus/processEval';
 import { autoCommitThought } from '@/lib/consensus/autoCommit';
@@ -57,6 +58,11 @@ export function ConsensusWorkspace({ task }: ConsensusWorkspaceProps) {
   const [repairTargetId, setRepairTargetId] = useState('');
   const [hintsShown, setHintsShown] = useState<Record<string, number>>({});
   const [lastResult, setLastResult] = useState<{ tone: 'gold' | 'plain' | 'error'; text: string } | null>(null);
+  const [evalEnabled, setEvalEnabled] = useState(false);
+
+  useEffect(() => {
+    void loadProcessEvalStatus().then(setEvalEnabled);
+  }, []);
   const [view, setView] = useState<View>('mine');
 
 
@@ -449,7 +455,7 @@ export function ConsensusWorkspace({ task }: ConsensusWorkspaceProps) {
             <TreeVisualizer graph={graph} title="Your consensus tree" />
           )}
 
-          <Legend gold={activeView === 'gold'} />
+          <Legend evalEnabled={evalEnabled} gold={activeView === 'gold'} />
 
           <Scoreboard
             score={score}
@@ -468,7 +474,7 @@ export function ConsensusWorkspace({ task }: ConsensusWorkspaceProps) {
   );
 }
 
-function Legend({ gold }: { gold: boolean }) {
+function Legend({ gold, evalEnabled }: { gold: boolean; evalEnabled: boolean }) {
   const items = gold
     ? [
         { swatch: 'border-amber-500 bg-amber-50 dark:bg-amber-950/50', label: 'You matched this' },
@@ -489,7 +495,7 @@ function Legend({ gold }: { gold: boolean }) {
           {i.label}
         </li>
       ))}
-      {!gold && (
+      {!gold && evalEnabled && (
         <>
           <li className="flex items-center gap-1.5">
             <span className="inline-block h-0.5 w-4 bg-indigo-500" aria-hidden /> Active path

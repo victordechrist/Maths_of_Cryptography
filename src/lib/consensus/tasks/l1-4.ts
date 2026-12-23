@@ -1,0 +1,103 @@
+import type { LabTask } from '../types';
+
+// Lesson 1.4 — the Chinese Remainder Theorem: existence, construction, use.
+export const l1_4Task: LabTask = {
+  labSlug: 'chinese-remainder-theorem',
+  title: 'CRT — Existence, Construction, and the RSA Speedup',
+  brief:
+    'Argue the three facts that make the Chinese Remainder Theorem a working tool: coprimality is the exact existence condition, the construction assembles the solution from single-congruence parts, and arithmetic mod a composite can be done factor-by-factor for a 4× RSA speedup.',
+  scenes: [
+    {
+      id: 'scene-1-4-1',
+      order: 1,
+      title: 'Coprimality as the exact condition',
+      narration:
+        'The system x ≡ a₁ (mod m₁), x ≡ a₂ (mod m₂) can only be consistent when the congruences do not contradict each other on shared factors: x ≡ a₁ ≡ a₂ must hold mod gcd(m₁, m₂). When the moduli are pairwise coprime the gcd is 1 and the constraint vanishes — a solution always exists and is unique modulo the product.',
+      goal: 'Commit why coprimality is both sufficient AND (for consistency) necessary, and where uniqueness modulo m₁m₂ comes from.',
+      goldNodeIds: ['s1', 'x1', 'x2'],
+      elicitation: 'code-cell',
+      hints: [
+        'If x works, then x − a₁ is a multiple of m₁ and x − a₂ of m₂; look mod gcd(m₁, m₂).',
+        'Two solutions differ by a multiple of BOTH moduli — lcm(m₁, m₂) = m₁m₂ when coprime.',
+      ],
+    },
+    {
+      id: 'scene-1-4-2',
+      order: 2,
+      title: 'The assembly trick',
+      narration:
+        'Build x as a sum aᵢ·Mᵢ·yᵢ where Mᵢ is the product of the OTHER moduli and yᵢ = Mᵢ⁻¹ mod mᵢ. Term i is ≡ aᵢ mod mᵢ and ≡ 0 mod every other modulus — the congruences never interfere. The inverse yᵢ exists precisely because Mᵢ ⊥ mᵢ, closing the loop with coprimality.',
+      goal: 'Commit the interference-free structure of the sum and exactly where the modular inverse enters.',
+      goldNodeIds: ['s2', 'x3', 'x4'],
+      elicitation: 'code-cell',
+      hints: [
+        'Mᵢ contains every modulus except mᵢ as a factor — divisible by all of them.',
+        'yᵢ = Mᵢ⁻¹ mod mᵢ needs gcd(Mᵢ, mᵢ) = 1 — extended Euclid again.',
+      ],
+    },
+    {
+      id: 'scene-1-4-3',
+      order: 3,
+      title: 'CRT as a computational accelerator',
+      narration:
+        'RSA decryption computes m = cᵈ mod n. Since n = pq, compute mp = c^(d mod (p−1)) mod p and mq likewise mod q — half-size exponents on half-size moduli, each roughly 8× cheaper — then recombine by CRT for a total ~4× speedup. Every production RSA implementation does this.',
+      goal: 'Commit why exponent reduction mod (p−1) is valid and why recombining halves beats one full-size exponentiation.',
+      goldNodeIds: ['s3', 'x5', 'x6'],
+      elicitation: 'code-cell',
+      hints: [
+        'mod p, Fermat reduces the exponent: cᵈ ≡ c^(d mod (p−1)).',
+        'Cost scales ~k³ in bit length; halving length cuts each exponentiation to ~1/8, two of them to 1/4.',
+      ],
+    },
+  ],
+  goldTree: {
+    labSlug: 'chinese-remainder-theorem',
+    rootId: 'g1',
+    version: 1,
+    prunedNodeIds: [],
+    activePath: ['g1', 's1', 's2', 's3', 'x1', 'x2', 'x3', 'x4', 'x5', 'x6'],
+    nodes: [
+      { id: 'g1', label: 'Establish CRT as a working tool',
+        content: 'Pin the existence condition, justify the construction, quantify the RSA-CRT speedup.',
+        kind: 'goal', status: 'confirmed', parentId: null },
+      { id: 's1', label: 'Coprimality ⟺ solvability',
+        content: 'Pairwise coprime moduli make the system always solvable, unique mod the product.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 's2', label: 'Interference-free construction',
+        content: 'The solution is a sum of terms each answering one congruence and silent on the rest.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 's3', label: 'CRT accelerates RSA',
+        content: 'Half-size exponentiations recombine into a ~4× faster decryption.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 'x1', label: 'Consistency mod gcd',
+        content: 'x − a₁ ∈ m₁ℤ and x − a₂ ∈ m₂ℤ force agreement mod gcd(m₁, m₂); coprimality trivializes it.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x2', label: 'Uniqueness via lcm',
+        content: 'Solution differences are multiples of lcm(m₁, m₂) = m₁m₂ — exactly one class mod the product.',
+        kind: 'evidence', status: 'confirmed' },
+      { id: 'x3', label: 'Mᵢ vanishes elsewhere',
+        content: 'Mᵢ is a multiple of every modulus but mᵢ — term i contributes nothing to other congruences.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x4', label: 'yᵢ needs coprimality',
+        content: 'Mᵢ⁻¹ mod mᵢ exists iff gcd(Mᵢ, mᵢ) = 1 — extended Euclid supplies it.',
+        kind: 'evidence', status: 'confirmed' },
+      { id: 'x5', label: 'Exponent reduction by Fermat',
+        content: 'mod p the exponent drops mod (p−1); half-length exponents on half-length moduli.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x6', label: '~4× total speedup',
+        content: 'Cubic-cost exponentiation: two half-size runs cost 2·(1/2)³ = 1/4 of one full-size run.',
+        kind: 'evidence', status: 'confirmed' },
+    ],
+    edges: [
+      { from: 'g1', to: 's1', relation: 'elaborates' },
+      { from: 's1', to: 's2', relation: 'depends-on' },
+      { from: 's2', to: 's3', relation: 'depends-on' },
+      { from: 's1', to: 'x1', relation: 'elaborates' },
+      { from: 's1', to: 'x2', relation: 'elaborates' },
+      { from: 's2', to: 'x3', relation: 'elaborates' },
+      { from: 's2', to: 'x4', relation: 'elaborates' },
+      { from: 's3', to: 'x5', relation: 'elaborates' },
+      { from: 's3', to: 'x6', relation: 'elaborates' },
+    ],
+  },
+};

@@ -446,8 +446,296 @@ export const QUIZ_KEYS: Record<string, Record<string, QuizQuestionKey>> = {
         "d": "ZK is about knowledge, not confidentiality of the statement."
       }
     }
+  },
+  "primes-and-primality-testing": {
+    "q1": {
+      "type": "numeric",
+      "explanation": "$851 = 23 \\times 37$ — trial division finds 23 after testing 2, 3, 5, 7, 11, 13, 17, 19.",
+      "correctAnswer": "23"
+    },
+    "q2": {
+      "type": "multiple-choice",
+      "explanation": "For odd composite $n$, at least 3/4 of bases in $(1, n-1)$ are witnesses. Independent rounds multiply failure probabilities: $k$ rounds push the error below $(1/4)^k$ — 40 rounds is below $2^{-80}$.",
+      "correctOptionId": "b",
+      "optionExplanations": {
+        "a": "The factor is 1/4 per round, not 1/2 — and it compounds multiplicatively, not linearly.",
+        "b": "Correct! Witness abundance plus independence is what makes repetition powerful.",
+        "c": "It never becomes deterministic — but the error becomes far smaller than hardware failure rates.",
+        "d": "Liar bases exist for every composite; only repetition suppresses them statistically."
+      }
+    }
+  },
+  "chinese-remainder-theorem": {
+    "q1": {
+      "type": "numeric",
+      "explanation": "$x = 8$: $8 \\bmod 3 = 2$ and $8 \\bmod 5 = 3$. CRT guarantees a unique solution mod 15.",
+      "correctAnswer": "8"
+    },
+    "q2": {
+      "type": "multiple-choice",
+      "explanation": "$M_i$ is the product of all moduli except $m_i$; pairwise coprimality forces $\\gcd(M_i, m_i) = 1$, and Bézout then supplies the inverse via the extended Euclidean algorithm.",
+      "correctOptionId": "b",
+      "optionExplanations": {
+        "a": "The $m_i$ need not be prime — coprimality is the requirement, not primality.",
+        "b": "Correct! Coprimality propagates to the products — the exact condition extended Euclid needs.",
+        "c": "Size is irrelevant to invertibility.",
+        "d": "The inverse depends only on $M_i$ and $m_i$, never on the residues $a_i$."
+      }
+    }
+  },
+  "group-theory-cyclic-groups": {
+    "q1": {
+      "type": "numeric",
+      "explanation": "$2^1{=}2, 2^2{=}4, \\dots, 2^{10}{=}1 \\pmod{11}$ and no smaller positive power reaches 1 — order 10, so 2 is a generator.",
+      "correctAnswer": "10"
+    },
+    "q2": {
+      "type": "multiple-choice",
+      "explanation": "Restricting candidates to divisors of $p-1$ makes order computation efficient — and conversely, the factorization of $p-1$ dictates subgroup structure, which Pohlig–Hellman attacks exploit.",
+      "correctOptionId": "b",
+      "optionExplanations": {
+        "a": "Only elements of full order $p-1$ generate the group.",
+        "b": "Correct! Divisor structure cuts both ways: efficiency for defenders, attack surface when factors are small.",
+        "c": "$p-1$ is always even and composite for $p > 3$.",
+        "d": "Exponentiation cost is independent of Lagrange."
+      }
+    }
+  },
+  "ring-theory-polynomials": {
+    "q1": {
+      "type": "numeric",
+      "explanation": "The leading terms multiply to a nonzero term of degree $3 + 4 = 7$ — in a field there are no zero divisors to cancel it.",
+      "correctAnswer": "7"
+    },
+    "q2": {
+      "type": "multiple-choice",
+      "explanation": "Each division step subtracts a scaled copy of the divisor to kill the leading term — the scaling requires dividing by the leading coefficient, possible exactly because coefficients form a field.",
+      "correctOptionId": "b",
+      "optionExplanations": {
+        "a": "Coefficients are field elements, not integers — and over mere rings division can fail.",
+        "b": "Correct! Coefficient invertibility is the entire reason the algorithm never gets stuck.",
+        "c": "Finiteness of degree bounds the length but does not enable the cancellation step.",
+        "d": "The size of the field is irrelevant — the argument works over any field."
+      }
+    }
+  },
+  "finite-fields-galois-fields": {
+    "q1": {
+      "type": "numeric",
+      "explanation": "$0x53 \\oplus 0xCA = 0x99 = 153$. Coefficient-wise addition mod 2 is exactly bitwise XOR.",
+      "correctAnswer": "153"
+    },
+    "q2": {
+      "type": "multiple-choice",
+      "explanation": "If $m(x) = u(x)v(x)$, then $u$ is nonzero mod $m$ but $u \\cdot v \\equiv 0$ — a zero divisor, which can never be inverted. Invertibility of all nonzero elements fails exactly when irreducibility does.",
+      "correctOptionId": "b",
+      "optionExplanations": {
+        "a": "Speed is unaffected — irreducibility is an algebraic requirement, not a performance one.",
+        "b": "Correct! Zero divisors are the precise obstruction — the same logic as why RSA moduli are not fields.",
+        "c": "Degree determines size, not reducibility.",
+        "d": "Addition is always XOR regardless of the modulus."
+      }
+    }
+  },
+  "classical-ciphers-cryptanalysis": {
+    "q1": {
+      "type": "numeric",
+      "explanation": "Shifts 1–25: the entire keyspace fits in one small loop — brute force is guaranteed and instant.",
+      "correctAnswer": "25"
+    },
+    "q2": {
+      "type": "multiple-choice",
+      "explanation": "The frequency distribution is a fingerprint: the most common ciphertext letter is probably 'e' and so on. The permutation is inverted statistically — no enumeration of the keyspace is even needed.",
+      "correctOptionId": "b",
+      "optionExplanations": {
+        "a": "Key reuse is irrelevant — even a single-use substitution key leaks statistics.",
+        "b": "Correct! The histogram shape survives substitution intact — that is the leak.",
+        "c": "Alphabet size does not matter; language redundancy at every level is the vulnerability.",
+        "d": "That restates the cipher type rather than the attack mechanism."
+      }
+    }
+  },
+  "stream-ciphers-lfsr": {
+    "q1": {
+      "type": "numeric",
+      "explanation": "A maximal $n$-bit LFSR cycles through all $2^n - 1$ nonzero states: $2^8 - 1 = 255$.",
+      "correctAnswer": "255"
+    },
+    "q2": {
+      "type": "multiple-choice",
+      "explanation": "$c_1 \\oplus c_2 = (m_1 \\oplus k) \\oplus (m_2 \\oplus k) = m_1 \\oplus m_2$ — plaintext structure in the clear. This is why keystream reuse is catastrophic, from WEP to reused OTPs.",
+      "correctOptionId": "b",
+      "optionExplanations": {
+        "a": "The keystream cancels algebraically — protection vanishes entirely.",
+        "b": "Correct! Self-cancellation of XOR is exact — this is the two-time pad failure.",
+        "c": "The key itself is not revealed, but plaintext relationships leak completely.",
+        "d": "Far more leaks: the full XOR of the plaintexts, byte by byte."
+      }
+    }
+  },
+  "block-ciphers-aes-math": {
+    "q1": {
+      "type": "numeric",
+      "explanation": "$4 \\times 4 = 16$ bytes = 128 bits — the AES block size.",
+      "correctAnswer": "16"
+    },
+    "q2": {
+      "type": "multiple-choice",
+      "explanation": "The S-box (inversion in GF($2^8$) plus affine mask) is the sole nonlinear step. ShiftRows and MixColumns are linear; AddRoundKey is XOR. Remove SubBytes and AES collapses into solvable linear algebra.",
+      "correctOptionId": "c",
+      "optionExplanations": {
+        "a": "ShiftRows is a pure permutation — positions change, values do not; fully linear.",
+        "b": "MixColumns is linear by design — it diffuses but does not confuse.",
+        "c": "Correct! One operation carries the entire nonlinear security of the cipher.",
+        "d": "XOR with the key is linear — it introduces the key but no nonlinearity."
+      }
+    }
+  },
+  "hash-functions-mac": {
+    "q1": {
+      "type": "numeric",
+      "explanation": "Birthday attacks find collisions in about $2^{n/2}$ work — a 256-bit hash gives 128 bits of collision security.",
+      "correctAnswer": "128"
+    },
+    "q2": {
+      "type": "multiple-choice",
+      "explanation": "Merkle–Damgård hashes expose their final state as output, so anyone can extend $H(K \\| m)$ with more blocks — forging MACs without the key. The outer keyed hash hides the inner state completely.",
+      "correctOptionId": "b",
+      "optionExplanations": {
+        "a": "Speed is the cost, not the benefit — HMAC is twice the work for a reason.",
+        "b": "Correct! Nesting is precisely the structural countermeasure to extension.",
+        "c": "Compression is irrelevant to the MAC security argument.",
+        "d": "Collision resistance is a separate property — the flaw is extension, not collisions."
+      }
+    }
+  },
+  "elgamal-digital-signatures": {
+    "q1": {
+      "type": "numeric",
+      "explanation": "$c_2 = 5 \\cdot 64 \\bmod 11 = 320 \\bmod 11 = 1$. (And $c_1 = g^k = 4$.)",
+      "correctAnswer": "1"
+    },
+    "q2": {
+      "type": "multiple-choice",
+      "explanation": "Equal $k$ means equal $r$; subtracting the two $s$-values eliminates the randomness and a single inversion exposes the private key. This is how the PS3 was jailbroken.",
+      "correctOptionId": "b",
+      "optionExplanations": {
+        "a": "DLOG hardness is irrelevant once the algebra leaks — no discrete log needs solving.",
+        "b": "Correct! Two equations, two unknowns — linear algebra, total compromise.",
+        "c": "Both signatures are perfectly valid — validity is what makes the attack invisible.",
+        "d": "Both are compromised, and worse: the long-term private key itself falls."
+      }
+    }
+  },
+  "elliptic-curves-real-finite-fields": {
+    "q1": {
+      "type": "numeric",
+      "explanation": "Counting affine points gives 18, plus the point at infinity: 19 total. (This is the classic teaching curve with generator $(5,1)$ of order 19.)",
+      "correctAnswer": "19"
+    },
+    "q2": {
+      "type": "multiple-choice",
+      "explanation": "When $P = -Q$ the connecting line is vertical and meets the curve 'at infinity' — that point is defined as the identity element, completing the group. Scalar multiples cycle through it: $nP = \\mathcal{O}$ at the order.",
+      "correctOptionId": "b",
+      "optionExplanations": {
+        "a": "Far from irrelevant — it is the zero of the group, central to every computation.",
+        "b": "Correct! Identity, closure of vertical sums, and the result of $n \\cdot P$ at the order.",
+        "c": "$(0,0)$ is generally not even on the curve.",
+        "d": "It is a legitimate group element, not an error."
+      }
+    }
+  },
+  "ecdh-ecdsa-protocols": {
+    "q1": {
+      "type": "numeric",
+      "explanation": "Generic attacks (Pollard-rho) cost $\\sqrt{n}$ — a 256-bit order yields ~128-bit security, matching AES-128 with keys a tenth the size of equivalent RSA.",
+      "correctAnswer": "128"
+    },
+    "q2": {
+      "type": "multiple-choice",
+      "explanation": "With $u_1 = z/s$ and $u_2 = r/s$: $u_1 G + u_2 P = ((z + rd)/s)G = kG$ when the signature is genuine — the very point $r$ was derived from. The check confirms the signer controlled both $k$ and $d$.",
+      "correctOptionId": "b",
+      "optionExplanations": {
+        "a": "Signatures are not encryption — nothing decrypts.",
+        "b": "Correct! The whole verification rearrangement exists to rebuild $kG$ publicly.",
+        "c": "No new keys are involved — the same key pair is under test.",
+        "d": "The message hash enters once, inside $u_1$."
+      }
+    }
+  },
+  "pairing-based-cryptography": {
+    "q1": {
+      "type": "numeric",
+      "explanation": "Two pairings: $e(\\sigma, g)$ and $e(H(m), y)$, compared for equality. (Aggregation reuses this structure at scale.)",
+      "correctAnswer": "2"
+    },
+    "q2": {
+      "type": "multiple-choice",
+      "explanation": "Ordinary groups only add exponents (multiply elements). The pairing multiplies exponents once — enabling BLS verification, signature aggregation, identity-based encryption, all impossible with plain group operations.",
+      "correctOptionId": "b",
+      "optionExplanations": {
+        "a": "Pairings are expensive, not fast — orders of magnitude slower than scalar multiplication.",
+        "b": "Correct! Testable products of hidden exponents — the entire leverage of pairing crypto.",
+        "c": "Pairing-friendly curves need LARGER parameters for equivalent security.",
+        "d": "Pairings are as vulnerable to Shor's algorithm as ordinary ECC."
+      }
+    }
+  },
+  "lattice-based-cryptography-lwe": {
+    "q1": {
+      "type": "numeric",
+      "explanation": "$\\lfloor 97/2 \\rfloor = 48$ — half the modulus separates 0 and 1 by the maximum distance, so noise cannot bridge them.",
+      "correctAnswer": "48"
+    },
+    "q2": {
+      "type": "multiple-choice",
+      "explanation": "Noiseless: $b = As$ is a linear system any undergraduate can solve. With noise, exactness dies — elimination amplifies errors — and the best known attacks reduce to hard lattice problems, even for quantum computers.",
+      "correctOptionId": "b",
+      "optionExplanations": {
+        "a": "Noise inflates rather than shrinks anything — size is unrelated.",
+        "b": "Correct! Noise is the entire security mechanism — the inversion of normal design intuition.",
+        "c": "The random oracle model plays no role in LWE.",
+        "d": "The noise protects against the attacker, not the sender."
+      }
+    }
+  },
+  "zero-knowledge-proofs": {
+    "q1": {
+      "type": "numeric",
+      "explanation": "$z = (5 + 3 \\cdot 7) \\bmod 11 = 26 \\bmod 11 = 4$.",
+      "correctAnswer": "4"
+    },
+    "q2": {
+      "type": "multiple-choice",
+      "explanation": "The simulator picks random $z$ and $c$, then computes the commitment backwards as $t = g^z y^{-c}$. Since fake and real transcripts are identically distributed, real transcripts leak nothing — that IS the definition of zero-knowledge.",
+      "correctOptionId": "b",
+      "optionExplanations": {
+        "a": "Transcripts are public — encryption is not part of the protocol.",
+        "b": "Correct! Indistinguishable simulation means zero information transfer.",
+        "c": "DLOG hardness gives soundness, not zero-knowledge — they are separate arguments.",
+        "d": "Hashing is the Fiat–Shamir transform for non-interactivity, not the ZK argument."
+      }
+    }
+  },
+  "homomorphic-encryption-mpc": {
+    "q1": {
+      "type": "numeric",
+      "explanation": "$s_3 = (30 - 45 - 17) \\bmod 100 = -32 \\bmod 100 = 68$. Check: $45 + 17 + 68 = 130 \\equiv 30 \\pmod{100}$.",
+      "correctAnswer": "68"
+    },
+    "q2": {
+      "type": "multiple-choice",
+      "explanation": "The homomorphism means untrusted infrastructure can process data it cannot read: encrypted databases, private analytics, sealed-bid auctions. The server learns nothing; the client decrypts only the final result.",
+      "correctOptionId": "b",
+      "optionExplanations": {
+        "a": "Decryption cost is unchanged — the value is privacy, not speed.",
+        "b": "Correct! Blind computation is the entire point of homomorphic encryption.",
+        "c": "Ciphertexts do not shrink — if anything they expand.",
+        "d": "Replay protection is unrelated to homomorphism."
+      }
+    }
   }
-};
+}
 
 export function getQuizKey(lessonSlug: string): Record<string, QuizQuestionKey> | undefined {
   return QUIZ_KEYS[lessonSlug];

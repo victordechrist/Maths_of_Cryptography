@@ -1,0 +1,103 @@
+import type { LabTask } from '../types';
+
+// Lesson 2.1 — group structure as the foundation of discrete-log crypto.
+export const l2_1Task: LabTask = {
+  labSlug: 'group-theory-cyclic-groups',
+  title: 'Why Cyclic Groups Carry Cryptography',
+  brief:
+    'Argue the structural facts protocols depend on: Lagrange forces element orders into divisors of the group order, generators exist exactly when the group is cyclic, and the discrete logarithm problem inherits its hardness from one-way exponentiation inside these groups.',
+  scenes: [
+    {
+      id: 'scene-2-1-1',
+      order: 1,
+      title: 'Lagrange constrains everything',
+      narration:
+        'The powers of any element g form a subgroup ⟨g⟩ whose size is the order of g. Lagrange’s theorem: subgroup sizes divide the group size. In (ℤ/pℤ)* every element order therefore divides p − 1 — which is why order search needs only test divisors, and why small-subgroup attacks target groups whose order has small factors.',
+      goal: 'Commit the subgroup argument behind Lagrange and the divisor structure it imposes on orders.',
+      goldNodeIds: ['s1', 'x1', 'x2'],
+      elicitation: 'code-cell',
+      hints: [
+        'Cosets of ⟨g⟩ partition the group into equal-size blocks — the division is exact.',
+        'Testing divisors only: the order must be one of them, so scan smallest-first.',
+      ],
+    },
+    {
+      id: 'scene-2-1-2',
+      order: 2,
+      title: 'Generators and cyclic structure',
+      narration:
+        '(ℤ/pℤ)* is always cyclic: some g reaches the full order p − 1, and its powers enumerate every nonzero residue. Testing g means checking its order hits p − 1 — equivalently g^((p−1)/q) ≠ 1 for every prime factor q of p − 1. Not every element is a generator; safe primes maximize the quality of the cyclic structure.',
+      goal: 'Commit what cyclicity means, the efficient generator test via prime factors of p − 1, and why safe primes matter.',
+      goldNodeIds: ['s2', 'x3', 'x4'],
+      elicitation: 'code-cell',
+      hints: [
+        'If g^((p−1)/q) = 1 for some prime q | (p−1), the order is a proper divisor.',
+        'Safe prime p = 2q + 1: orders are only 1, 2, q, 2q — almost every element is nearly full-order.',
+      ],
+    },
+    {
+      id: 'scene-2-1-3',
+      order: 3,
+      title: 'Exponentiation as a one-way function',
+      narration:
+        'In a cyclic group, computing gˣ takes log x squarings — but recovering x from gˣ is the discrete logarithm problem, for which no subexponential classical algorithm exists in well-chosen groups. Diffie-Hellman, ElGamal, and DSA all derive their security from this asymmetry inside exactly the group structures of scenes 1 and 2.',
+      goal: 'Commit the efficiency asymmetry and why group choice (large prime-order subgroup) is a security parameter, not an implementation detail.',
+      goldNodeIds: ['s3', 'x5', 'x6'],
+      elicitation: 'code-cell',
+      hints: [
+        'Square-and-multiply: O(log x) group operations forward; brute force backward is O(√order) at best generically.',
+        'Pohlig-Hellman reduces discrete log to the largest PRIME factor of the order — hence prime-order subgroups.',
+      ],
+    },
+  ],
+  goldTree: {
+    labSlug: 'group-theory-cyclic-groups',
+    rootId: 'g1',
+    version: 1,
+    prunedNodeIds: [],
+    activePath: ['g1', 's1', 's2', 's3', 'x1', 'x2', 'x3', 'x4', 'x5', 'x6'],
+    nodes: [
+      { id: 'g1', label: 'Ground discrete-log crypto in group structure',
+        content: 'Lagrange divisor structure, cyclic generation, one-way exponentiation.',
+        kind: 'goal', status: 'confirmed', parentId: null },
+      { id: 's1', label: 'Orders divide group size',
+        content: 'Lagrange through cosets: every element order is a divisor of p − 1.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 's2', label: 'Cyclic generation',
+        content: 'Generators reach order p − 1; prime-factor testing finds them efficiently.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 's3', label: 'One-way exponentiation',
+        content: 'Forward exponentiation is logarithmic; inversion is hard in prime-order groups.',
+        kind: 'subgoal', status: 'confirmed' },
+      { id: 'x1', label: 'Coset partition',
+        content: 'Cosets of ⟨g⟩ tile the group in equal blocks — the order divides exactly.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x2', label: 'Divisor-only order search',
+        content: 'Order candidates collapse to divisors of p − 1 — exponentially fewer checks.',
+        kind: 'evidence', status: 'confirmed' },
+      { id: 'x3', label: 'Generator test via prime factors',
+        content: 'g^((p−1)/q) ≠ 1 for all prime q | (p−1) ⟺ g has full order.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x4', label: 'Safe primes',
+        content: 'p = 2q + 1 restricts orders to {1, 2, q, 2q} — no dangerous small subgroups.',
+        kind: 'evidence', status: 'confirmed' },
+      { id: 'x5', label: 'Log-cost exponentiation',
+        content: 'Square-and-multiply needs ~2·len(x) operations — instant at any scale.',
+        kind: 'operator', status: 'confirmed' },
+      { id: 'x6', label: 'Pohlig-Hellman pressure',
+        content: 'DLOG difficulty tracks the largest prime factor of the order — choose prime-order subgroups.',
+        kind: 'evidence', status: 'confirmed' },
+    ],
+    edges: [
+      { from: 'g1', to: 's1', relation: 'elaborates' },
+      { from: 's1', to: 's2', relation: 'depends-on' },
+      { from: 's2', to: 's3', relation: 'depends-on' },
+      { from: 's1', to: 'x1', relation: 'elaborates' },
+      { from: 's1', to: 'x2', relation: 'elaborates' },
+      { from: 's2', to: 'x3', relation: 'elaborates' },
+      { from: 's2', to: 'x4', relation: 'elaborates' },
+      { from: 's3', to: 'x5', relation: 'elaborates' },
+      { from: 's3', to: 'x6', relation: 'elaborates' },
+    ],
+  },
+};
