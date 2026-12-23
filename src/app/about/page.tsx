@@ -1,5 +1,6 @@
 import { PageHeader, Section, Callout, Breadcrumb } from "@/components/course"
 import { courseTheme, courseDescription, learningOutcomes } from "@/data/outcomes"
+import { courseOps } from "@/data/courseOps"
 import { syllabusModules } from "@/data/syllabus"
 import { Card, CardHeader } from "@/components/ui/card"
 import { CheckCircle2, Shield, GraduationCap, Cpu, Sparkles, BookOpen } from "lucide-react"
@@ -38,8 +39,8 @@ export default function AboutPage() {
             Modern digital security relies entirely on hard mathematical problems: factoring large integers, computing discrete logarithms in finite fields, finding points on elliptic curves, and solving high-dimensional shortest vector problems. This course bridges strict mathematical proofs with client-side interactive algorithmic implementations.
           </p>
 
-          <Callout type="tip" title="100% Client-Side Interactive Exploration">
-            All visualizers and algorithmic demonstrations execute completely inside your web browser using pure client-side web technologies. No remote backend execution or API keys required.
+          <Callout type="tip" title="Interactive Exploration, Server-Verified">
+            Visualizers and demonstrations execute in your browser for instant feedback, while assessment is graded server-side — answer keys never reach your device, and only server-verified results count as completion evidence.
           </Callout>
         </div>
       </Section>
@@ -99,6 +100,34 @@ export default function AboutPage() {
           </Card>
         </div>
       </Section>
+          <Section id="grading" title="Grading & Course Policies">
+        <div className="rounded-xl border bg-card p-6 sm:p-8 space-y-6">
+          <div className="flex items-center gap-3">
+            <div className="p-3 rounded-lg bg-primary/10 text-primary">
+              <GraduationCap className="h-6 w-6" />
+            </div>
+            <div>
+              <h3 className="text-xl font-bold text-foreground">{courseOps.grading.headline}</h3>
+              <p className="text-sm text-muted-foreground">Instructor: {courseOps.instructor.name}</p>
+            </div>
+          </div>
+          <ul className="list-disc pl-5 space-y-2 text-sm text-muted-foreground leading-relaxed">
+            {courseOps.grading.points.map((point, idx) => (
+              <li key={idx}>{point}</li>
+            ))}
+          </ul>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+            {courseOps.policies.map((policy) => (
+              <div key={policy.title} className="rounded-lg border bg-background p-4">
+                <h4 className="font-semibold text-foreground text-sm mb-1.5">{policy.title}</h4>
+                <p className="text-sm text-muted-foreground leading-relaxed">{policy.body}</p>
+              </div>
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground">{courseOps.instructor.contactNote}</p>
+        </div>
+      </Section>
+
     </div>
   )
 }
