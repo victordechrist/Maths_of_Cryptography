@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
+import { AuthNav } from "@/components/layout/auth-nav"
 import { Shield, Menu, X, ChevronDown } from "lucide-react"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -99,6 +100,7 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <AuthNav />
           <ThemeToggle />
 
           {/* Mobile menu button */}

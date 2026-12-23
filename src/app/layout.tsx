@@ -5,6 +5,7 @@ import "katex/dist/katex.min.css"
 import { ThemeProvider } from "@/components/layout/theme-provider"
 import { Navbar } from "@/components/layout/navbar"
 import { ActivityTracker } from "@/components/activity/ActivityTracker"
+import { SyncManager } from "@/components/sync/SyncManager"
 import { Footer } from "@/components/layout/footer"
 
 const geistSans = Geist({
@@ -40,6 +41,7 @@ export default function RootLayout({
         </a>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
           <ActivityTracker />
+          <SyncManager />
           <Navbar />
           <main id="main-content" className="flex-1">
             {children}
