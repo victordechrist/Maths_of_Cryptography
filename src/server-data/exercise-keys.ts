@@ -35,6 +35,21 @@ export const EXERCISE_KEYS: Record<string, Record<string, ExerciseStepKey>> = {
     'l1-4-s2': { solution: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8'], distractors: ['b9'] },
     'l1-4-s3': { solution: ['b1', 'b2', 'b3', 'b4', 'b5'], distractors: ['b6'] },
   },
+  'group-theory-cyclic-groups': {
+    'l2-1-s1': { solution: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6'], distractors: ['b7'] },
+    'l2-1-s2': { solution: ['b1', 'b2'], distractors: ['b3'] },
+    'l2-1-s3': { solution: ['b1', 'b2', 'b3', 'b4'], distractors: ['b5'] },
+  },
+  'ring-theory-polynomials': {
+    'l2-2-s1': { solution: ['b1', 'b2', 'b3', 'b4'], distractors: ['b5'] },
+    'l2-2-s2': { solution: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6'], distractors: ['b7'] },
+    'l2-2-s3': { solution: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'], distractors: ['b8'] },
+  },
+  'finite-fields-galois-fields': {
+    'l2-3-s1': { solution: ['b1', 'b2'], distractors: ['b3'] },
+    'l2-3-s2': { solution: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8', 'b9'], distractors: ['b10'] },
+    'l2-3-s3': { solution: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8', 'b9'], distractors: ['b10'] },
+  },
 };
 
 export function getExerciseStepKey(labSlug: string, stepId: string): ExerciseStepKey | undefined {
